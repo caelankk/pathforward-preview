@@ -1,5 +1,6 @@
 // 3D study island on the home page (moved from the single-page site). Tapping a letter tile opens the site in that language.
 import * as THREE from "three";
+import { HALO } from "../data/halo";
 // ---------- 3D study island (three.js) ----------
 (function(){
 const stage = document.getElementById("stage3d");
@@ -265,21 +266,19 @@ for (let i = 0; i < 6; i++){
   mesh(new THREE.SphereGeometry(0.16, 20, 12).scale(0.55, 1.6, 0.25), i % 2 ? leafMat : leafMat2, l, [0, 0.24, 0]);
 }
 
-// language tiles: click to switch the site language. The five sit evenly spaced on a circular orbit around the island
-// (no first or last) and the ring turns slowly, so each language takes its turn at the front. The ring stops while the
-// mouse is over the scene, so a tile is easy to click, and it starts with the page's own language in front.
+// language tiles: click to switch the site language. The five sit evenly spaced on a circle around the globe drawn
+// behind the island (src/data/halo.ts): no first or last. The circle faces the camera and turns slowly like a wheel,
+// tiles staying upright; its lower part passes behind the island. It stops while the mouse is over the scene, so a
+// tile is easy to click, and it starts with the page's own language at the top.
 const tiles = [];
-const ORBIT_R = 2.3, ORBIT_Y = 1.55, STEP = Math.PI * 2 / 5;
-let orbit = 0, orbitSpeed = 0;
+const STEP = Math.PI * 2 / 5;
+let spin = Math.PI / 2, spinSpeed = 0;
+const wheel = {c:new THREE.Vector3(), r:1, right:new THREE.Vector3(), up:new THREE.Vector3()};
 const canHover = matchMedia("(hover: hover)").matches;
-// phones: bigger tiles, so each one is an easy tap target
-const TILE_SCALE = small ? 1.3 : 1;
-{
-  const pts = [];
-  for (let i = 0; i <= 128; i++){ const a = i / 128 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * ORBIT_R, ORBIT_Y, Math.sin(a) * ORBIT_R)); }
-  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color:"#8CCBDD", dashSize:0.12, gapSize:0.1, transparent:true, opacity:0.75}));
-  ring.computeLineDistances(); island.add(ring);
-}
+// the circle sits a little behind the island's centre, so the island hides its lower part; tiles there are slightly
+// farther away, so they are drawn a bit bigger. Phones get bigger tiles still, for easy tapping.
+const TILE_SCALE = small ? 1.4 : 1.12;
+const halo = new THREE.Group(); scene.add(halo);
 const TILE_DEF = [
   {lang:"en", ch:"A", font:"800 150px 'Baloo 2', sans-serif", token:"--lav", fb:"#A6DAE7"},
   {lang:"zh", ch:"文", font:"500 128px 'ZCOOL KuaiLe', 'PingFang SC', sans-serif", token:"--mint", fb:"#A8E0C9"},
@@ -289,7 +288,7 @@ const TILE_DEF = [
 ];
 const tileTextures = [];
 TILE_DEF.forEach((d, i) => {
-  const g = new THREE.Group(); island.add(g);
+  const g = new THREE.Group(); halo.add(g);
   const body = mesh(rbox(0.66, 0.66, 0.2, 0.1, 5), mat(d.token, d.fb, {roughness:0.42}), g); body.castShadow = false;
   const tex = letterTex(d.ch, d.font); tileTextures.push(tex);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({map:tex, transparent:true, toneMapped:false}));
@@ -334,7 +333,12 @@ function resize(){
   const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
   const dist = R / Math.sin(Math.min(vf, hf) / 2);
   camera.position.copy(TARGET).addScaledVector(CAM_DIR, dist);
-  camera.lookAt(TARGET); camera.updateProjectionMatrix();
+  camera.lookAt(TARGET); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  // the tile circle: centre and radius from HALO (percent of the stage), in a plane facing the camera behind the island
+  const depth = TARGET.clone().addScaledVector(CAM_DIR, -1.6).project(camera).z;
+  wheel.c.set(HALO.x / 50 - 1, 1 - HALO.y / 50, depth).unproject(camera);
+  wheel.r = new THREE.Vector3((HALO.x + HALO.orbit) / 50 - 1, 1 - HALO.y / 50, depth).unproject(camera).distanceTo(wheel.c);
+  wheel.right.setFromMatrixColumn(camera.matrixWorld, 0); wheel.up.setFromMatrixColumn(camera.matrixWorld, 1);
   requestRender();
 }
 
@@ -372,7 +376,7 @@ window.addEventListener("pointerup", e => {
 });
 function markActive(){ const l = (document.documentElement.lang || "en").slice(0, 2); tiles.forEach(t => { t.userData.activeTarget = t.userData.lang === l ? 1 : 0; }); requestRender(); }
 // the front of the ring, in the island's own frame: the camera's direction, undoing the island's resting turn of -0.18
-orbit = Math.atan2(CAM_DIR.z, CAM_DIR.x) - 0.18 - Math.max(0, TILE_DEF.findIndex(d => d.lang === (document.documentElement.lang || "en").slice(0, 2))) * STEP;
+spin = Math.PI / 2 - Math.max(0, TILE_DEF.findIndex(d => d.lang === (document.documentElement.lang || "en").slice(0, 2))) * STEP;
 window.addEventListener("pf:lang", markActive);
 
 
@@ -409,15 +413,15 @@ function frame(now){
   leaves.rotation.z = Math.sin(clock * 1.4) * 0.04;
 
   // the ring eases to a stop while the mouse is over the scene and eases back into its slow turn afterwards
-  orbitSpeed += ((animate && !hoverTile && !(pointerIn && canHover) ? 0.13 : 0) - orbitSpeed) * 0.06;
-  orbit -= orbitSpeed * dt;
+  spinSpeed += ((animate && !hoverTile && !(pointerIn && canHover) ? 0.12 : 0) - spinSpeed) * 0.06;
+  spin -= spinSpeed * dt;
   tiles.forEach(t => {
     const u = t.userData;
     u.hover += ((t === hoverTile ? 1 : 0) - u.hover) * 0.15;
     u.active += ((u.activeTarget || 0) - u.active) * 0.12;
-    const a = orbit + u.slot * STEP;
-    u.base.set(Math.cos(a) * ORBIT_R, ORBIT_Y, Math.sin(a) * ORBIT_R);
-    t.position.copy(u.base); t.position.y += Math.sin(clock * 1.1 + u.phase) * 0.08;
+    const a = spin + u.slot * STEP;
+    u.base.copy(wheel.c).addScaledVector(wheel.right, Math.cos(a) * wheel.r).addScaledVector(wheel.up, Math.sin(a) * wheel.r);
+    t.position.copy(u.base); t.position.addScaledVector(wheel.up, Math.sin(clock * 1.1 + u.phase) * 0.05);
     t.updateMatrixWorld(); t.lookAt(camera.position);
     t.rotateZ(Math.sin(clock * 0.8 + u.phase) * 0.12); t.rotateY(Math.sin(clock * 0.6 + u.phase) * 0.25);
     t.scale.setScalar((1 + u.hover * 0.14 + u.active * 0.1) * TILE_SCALE);
