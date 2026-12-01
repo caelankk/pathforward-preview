@@ -1,0 +1,73 @@
+---
+// Home page first screen: headline, two ways in, and the 3D study island.
+import "@fontsource/mali/600.css";
+import "@fontsource/zcool-kuaile/400.css";
+import "@fontsource/baloo-2/800.css";
+import BLOCKS from "../../data/blocks.json";
+import { t, href, fill, langOf, LANGS } from "../../i18n";
+import { langRoad } from "../../data/lang-path";
+
+const lang = langOf(Astro.locals);
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+const hrefs = Object.fromEntries(LANGS.map(l => ["data-href-" + l, href(l)]));
+---
+
+<div class="pf not-content">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title" set:html={t(lang, "hero.title")} />
+        <p class="sub">{t(lang, "hero.sub")}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href={href(lang, "roadmap/#grade")}><span>{t(lang, "home.start")}</span><Fragment set:html={arrow} /></a>
+          <a class="btn btn-ghost" href={href(lang, "guides/")}>{t(lang, "home.question")}</a>
+        </div>
+        <Fragment set:html={fill(BLOCKS.heroFacts, lang)} />
+      </div>
+      <div class="stage-wrap">
+        <div class="stage" id="stage3d" role="img" aria-label={t(lang, "scene.aria")} {...hrefs}>
+          <div class="stage-fallback" aria-hidden="true"><span></span><span></span><span></span></div>
+          <svg class="lang-road" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="lang-road-fade" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lang-road-mask"><rect width="1000" height="1000" fill="url(#lang-road-fade)"/></mask></defs>
+            <g mask="url(#lang-road-mask)">
+              <path class="edge" d={langRoad()} />
+              <path class="band" d={langRoad()} />
+              <path class="dash" d={langRoad()} />
+            </g>
+          </svg>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <p class="stage-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3.6 15a1.6 1.6 0 0 1 2.6-1.8L9 15"/></svg><span>{t(lang, "scene.hint")}</span></p>
+        <Fragment set:html={fill(BLOCKS.seal, lang)} />
+        <button class="motion-btn" type="button" aria-pressed="false" aria-label={t(lang, "motion.pause")} title={t(lang, "motion.pause")}>
+          <svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import "../../scripts/island.js";
+  // Pause button for everything that moves (WCAG 2.2.2), remembered on this device
+  const btn = document.querySelector<HTMLButtonElement>(".motion-btn");
+  const set = (still: boolean) => {
+    document.documentElement.classList.toggle("still", still);
+    btn?.setAttribute("aria-pressed", String(still));
+    window.dispatchEvent(new CustomEvent("pf:motion", { detail: still }));
+  };
+  let still = false;
+  try { still = localStorage.getItem("pf-still") === "1"; } catch {}
+  set(still);
+  btn?.addEventListener("click", () => { still = !still; set(still); try { localStorage.setItem("pf-still", still ? "1" : "0"); } catch {} });
+  // fit the rotating seal text to its circle
+  const tp = document.querySelector<SVGTextPathElement>(".seal textPath");
+  if (tp && tp.getComputedTextLength) {
+    const text = tp.parentNode as SVGTextElement;
+    tp.removeAttribute("textLength"); text.style.fontSize = "10px";
+    let len = 0; try { len = tp.getComputedTextLength(); } catch {}
+    if (len > 0) text.style.fontSize = Math.max(7, Math.min(13.5, 10 * 262 / len)).toFixed(2) + "px";
+    tp.setAttribute("textLength", "266"); tp.setAttribute("lengthAdjust", "spacing");
+  }
+</script>

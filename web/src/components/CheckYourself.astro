@@ -1,0 +1,169 @@
+---
+// Check what you know: five questions before reading (round 1) and again after (round 2, with feedback).
+// Moved from the single-page site's starting quiz and final survey. Answers stay in this browser.
+import BLOCKS from "../data/blocks.json";
+import { QUIZ } from "../i18n/locales";
+import { t, fill, langOf, pick } from "../i18n";
+
+const lang = langOf(Astro.locals);
+const data = { lang, quiz: QUIZ, t: pick(lang, ["quiz.", "sv.", "pre.", "check.", "sep"]) };
+---
+
+<div class="pf not-content">
+  <section class="band ck-band">
+    <div class="wrap">
+      <header class="ck-top">
+        <h1 id="_top">{t(lang, "check.title")}</h1>
+        <p class="lead">{t(lang, "check.lead")}</p>
+      </header>
+      <div class="sv-card ck-pre" id="pre">
+        <p class="dlg-kicker">{t(lang, "check.preTitle")}</p>
+        <div id="pre-intro">
+          <h2 class="ck-h">{t(lang, "pre.title")}</h2>
+          <p>{t(lang, "pre.body")}</p>
+          <div class="ck-row">
+            <button type="button" class="btn btn-primary" id="pre-start">{t(lang, "pre.start")}</button>
+            <span class="ck-note">{t(lang, "quiz.anon")}</span>
+          </div>
+        </div>
+        <div id="pre-quiz" hidden></div>
+        <div id="pre-done" hidden>
+          <h2 class="ck-h" id="pre-done-title" tabindex="-1">{t(lang, "pre.doneTitle")}</h2>
+          <p>{t(lang, "check.preDone")}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <Fragment set:html={fill(BLOCKS.survey, lang)} />
+</div>
+<script type="application/json" id="ck-data" set:html={JSON.stringify(data)} />
+
+<script>
+  const D = JSON.parse(document.getElementById("ck-data")!.textContent || "{}");
+  const T: Record<string, string> = D.t, QUIZ: any[] = D.quiz, LANG: string = D.lang;
+  const t = (k: string, v?: Record<string, string | number>) => { let s = T[k] ?? k; if (v) for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
+  const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+  const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as HTMLElement[];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY = "pf-quiz-pre";
+  const loadPre = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
+  const savePre = (v: unknown) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  const I = {
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M17 7 7 17M7 7l10 10"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'
+  };
+  const score = (ans: number[]) => QUIZ.reduce((n, q, i) => n + (ans && ans[i] === q.a ? 1 : 0), 0);
+  function scaleHTML(lo: string, hi: string, value: number | null, attr: string) {
+    return [1, 2, 3, 4, 5].map(n => {
+      const label = n === 1 ? n + " – " + t(lo) : n === 5 ? n + " – " + t(hi) : String(n);
+      return '<button type="button" ' + attr + '="' + n + '" aria-pressed="' + (value === n) + '" aria-label="' + esc(label) + '">' + n + "</button>";
+    }).join("") + '<div class="scale-ends" aria-hidden="true"><span>' + esc(t(lo)) + "</span><span>" + esc(t(hi)) + "</span></div>";
+  }
+
+  // Five knowledge questions, then a 1–5 self-rating
+  function Quiz(root: HTMLElement, prefix: string, onDone: (r: { ans: number[]; conf: number | null }) => void) {
+    let q = { i: 0, ans: [] as number[], conf: null as number | null }, busy = false;
+    const total = QUIZ.length + 1;
+    function render(focus: boolean) {
+      const n = q.i + 1;
+      let html = '<div class="q-top"><p class="q-prog">' + esc(t("quiz.progress", { n, total })) + "</p>" +
+        (q.i > 0 ? '<button type="button" class="q-back" data-back>' + I.back + esc(t("quiz.back")) + "</button>" : "") + "</div>" +
+        '<div class="q-bar" aria-hidden="true"><i style="--p:' + (q.i / total * 100).toFixed(1) + '%"></i></div>';
+      if (q.i < QUIZ.length) {
+        const Q = QUIZ[q.i], L = Q[LANG] || Q.en;
+        const opts = L.o.map((o: string, k: number) => [k, o]).concat([[-1, t("quiz.unsure")]]);
+        html += '<p class="q-text" id="' + prefix + '-q" tabindex="-1">' + esc(L.q) + "</p>" +
+          '<ul class="q-opts" aria-labelledby="' + prefix + '-q">' + opts.map((o: [number, string]) => {
+            const unsure = o[0] < 0;
+            return '<li><button type="button" class="q-opt' + (unsure ? " unsure" : "") + '" data-a="' + o[0] + '" aria-pressed="' + (q.ans[q.i] === o[0]) + '">' +
+              '<span class="k" aria-hidden="true">' + (unsure ? "?" : String.fromCharCode(65 + o[0])) + "</span><span>" + esc(o[1]) + "</span></button></li>";
+          }).join("") + "</ul>";
+      } else {
+        html += '<p class="q-text" id="' + prefix + '-q" tabindex="-1">' + esc(t("quiz.conf")) + "</p>" +
+          '<div class="scale q-scale" role="group" aria-labelledby="' + prefix + '-q">' + scaleHTML("quiz.confLo", "quiz.confHi", q.conf, "data-c") + "</div>";
+      }
+      root.innerHTML = html;
+      if (focus) ($(".q-text", root) as HTMLElement | null)?.focus({ preventScroll: true });
+    }
+    const next = () => { busy = false; q.i++; render(true); };
+    root.addEventListener("click", e => {
+      const el = e.target as HTMLElement;
+      if (busy) return;
+      if (el.closest("[data-back]")) { if (q.i > 0) { q.i--; render(true); } return; }
+      const o = el.closest(".q-opt") as HTMLElement | null;
+      if (o) {
+        q.ans[q.i] = Number(o.getAttribute("data-a"));
+        $$(".q-opt", root).forEach(x => x.setAttribute("aria-pressed", String(x === o)));
+        busy = true; setTimeout(next, reduce ? 0 : 220); return;
+      }
+      const c = el.closest("[data-c]") as HTMLElement | null;
+      if (c) {
+        q.conf = Number(c.getAttribute("data-c"));
+        $$("[data-c]", root).forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+        busy = true;
+        setTimeout(() => { busy = false; onDone({ ans: q.ans.slice(0, QUIZ.length), conf: q.conf }); }, reduce ? 0 : 220);
+      }
+    });
+    return { start() { q = { i: 0, ans: [], conf: null }; busy = false; render(true); } };
+  }
+
+  // Round 1
+  const show = (id: string, on: boolean) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+  const pre = loadPre();
+  if (pre && pre.s === "done") { show("pre-intro", false); show("pre-done", true); }
+  const preQuiz = Quiz($("#pre-quiz"), "pq", res => {
+    savePre({ s: "done", a: res.ans, c: res.conf });
+    show("pre-quiz", false); show("pre-done", true); ($("#pre-done-title") as HTMLElement).focus();
+    refreshIntro();
+  });
+  $("#pre-start").addEventListener("click", () => { show("pre-intro", false); show("pre-quiz", true); preQuiz.start(); });
+
+  // Round 2 with feedback
+  let post: { ans: number[]; conf: number | null } | null = null, useful: number | null = null;
+  function refreshIntro() { const p = loadPre(); const sk = $("#sv-skipped"); if (sk) sk.hidden = !!(p && p.s === "done"); }
+  const svQuiz = Quiz($("#sv-quiz"), "sq", res => {
+    post = res; show("sv-quiz", false); show("sv-form", true); renderResults();
+    ($("#sv-res-h") as HTMLElement | null)?.focus({ preventScroll: true });
+  });
+  function renderResults() {
+    if (!post) return;
+    const p = loadPre(), has = p && p.s === "done" && p.a, n = QUIZ.length;
+    const card = (cls: string, label: string, ans: number[], conf: number | null) =>
+      '<div class="' + cls + '"><dt>' + esc(label) + "</dt><dd>" + score(ans) + "/" + n + "<small>" + esc(t("sv.conf")) + t("sep") + (conf || "–") + "/5</small></dd></div>";
+    $("#sv-results").innerHTML = '<h3 class="sv-res-h" id="sv-res-h" tabindex="-1">' + esc(t("sv.results")) + "</h3>" +
+      '<dl class="sv-score">' + (has ? card("", t("sv.before"), p.a, p.c) : "") + card("now", t("sv.now"), post.ans, post.conf) + "</dl>" +
+      '<p class="sr">' + esc(t("sv.score", { n: score(post.ans), total: n })) + "</p>" +
+      '<ol class="sv-review" aria-label="' + esc(t("sv.answers")) + '">' + QUIZ.map((Q, i) => {
+        const L = Q[LANG] || Q.en, ok = post!.ans[i] === Q.a;
+        return '<li><span class="mk ' + (ok ? "y" : "n") + '">' + (ok ? I.tick : I.cross) + '<span class="sr">' + esc(t(ok ? "sv.right" : "sv.wrong")) + "</span></span>" +
+          "<p>" + esc(L.q) + '</p><p class="a">' + esc(t("sv.answer", { a: L.o[Q.a] })) + "</p></li>";
+      }).join("") + "</ol>";
+  }
+  const usefulEl = $("#sv-useful");
+  const renderUseful = () => { usefulEl.innerHTML = scaleHTML("sv.usefulLo", "sv.usefulHi", useful, "data-u"); };
+  usefulEl.addEventListener("click", e => {
+    const b = (e.target as HTMLElement).closest("[data-u]"); if (!b) return;
+    useful = useful === Number(b.getAttribute("data-u")) ? null : Number(b.getAttribute("data-u"));
+    $$("[data-u]").forEach(x => x.setAttribute("aria-pressed", String(Number(x.getAttribute("data-u")) === useful)));
+  });
+  $("#sv-start").addEventListener("click", () => { show("sv-intro", false); show("sv-quiz", true); svQuiz.start(); });
+  $("#sv-form").addEventListener("submit", e => {
+    e.preventDefault(); show("sv-form", false); show("sv-ok", true);
+    ($("#sv-ok-title") as HTMLElement).focus({ preventScroll: true });
+  });
+  renderUseful(); refreshIntro();
+</script>
+
+<style>
+  .ck-band { padding-top: clamp(40px, 6vw, 72px); padding-bottom: 0; }
+  .ck-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; margin-bottom: 28px; }
+  .ck-top h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.1; letter-spacing: -.04em; font-weight: 600; }
+  :global(:lang(zh-CN)) .ck-top h1 { line-height: 1.3; letter-spacing: .02em; }
+  @media (max-width: 960px) { .ck-top { grid-template-columns: minmax(0, 1fr); } }
+  .ck-pre { max-width: 760px; scroll-margin-top: calc(var(--sl-nav-height) + 16px); }
+  .ck-h { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.25; margin: 4px 0 10px; }
+  .ck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; }
+  .ck-note { color: var(--muted); font-size: .9rem; }
+</style>

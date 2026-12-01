@@ -1,0 +1,87 @@
+---
+// Guide pages end with three ways forward (next stage, ask a mentor, Co&Learn) and the previous/next guide.
+// Every page ends with the site footer: links, languages, privacy and the disclaimer.
+import Pagination from "@astrojs/starlight/components/Pagination.astro";
+import BLOCKS from "../../data/blocks.json";
+import { STAGES } from "../../i18n/locales";
+import { guideBySlug } from "../../data/catalog";
+import { t, href, fill, langOf, LANGS, LANG_NAME, HTML_LANG } from "../../i18n";
+
+const route = Astro.locals.starlightRoute;
+const lang = langOf(Astro.locals);
+const path = route.id.replace(/^[a-z]{2}\//, "");
+const isGuide = path.startsWith("guides/us/");
+const data: any = route.entry.data;
+const next = data.stage && data.stage < STAGES.length ? STAGES[data.stage] : undefined;
+const nextGuide = next ? guideBySlug(next.guides[0]) : undefined;
+const LABEL: Record<string, string> = LANG_NAME;
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+---
+
+{isGuide && (
+  <div class="g-exits not-content">
+    {next && nextGuide && (
+      <a class="g-exit next" href={href(lang, `guides/us/${nextGuide.slug}/`)}>
+        <span class="k">{t(lang, "g.nextT")} · {t(lang, "rm.stage", { n: data.stage + 1 })}</span>
+        <span class="v">{next[lang].title}</span><Fragment set:html={arrow} />
+      </a>
+    )}
+    <a class="g-exit" href={href(lang, "ask/")}><span class="k">{t(lang, "g.askT")}</span><span class="v">{t(lang, "g.askD")}</span></a>
+    <a class="g-exit" href={href(lang, "about/#partner")}><span class="k">{t(lang, "g.coT")}</span><span class="v">{t(lang, "g.coD")}</span></a>
+  </div>
+)}
+{isGuide && <Pagination />}
+
+<footer class="pf not-content site-foot">
+  <div class="wrap">
+    <div class="sf-grid">
+      <div>
+        <a class="sf-brand" href={href(lang)}><span translate="no">Path<b>Forward</b></span></a>
+        <p class="sf-np">{t(lang, "foot.np")}</p>
+        <span class="sdg"><b aria-hidden="true">4</b><span>{t(lang, "sdg")}</span></span>
+      </div>
+      <div>
+        <h2>{t(lang, "foot.explore")}</h2>
+        <ul>
+          <li><a href={href(lang, "roadmap/")}>{t(lang, "n.roadmap")}</a></li>
+          <li><a href={href(lang, "guides/")}>{t(lang, "n.guides")}</a></li>
+          <li><a href={href(lang, "tools/")}>{t(lang, "n.tools")}</a></li>
+          <li><a href={href(lang, "about/")}>{t(lang, "n.about")}</a></li>
+          <li><a href={href(lang, "ask/")}>{t(lang, "n.ask")}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{t(lang, "foot.lang")}</h2>
+        <ul class="sf-langs">
+          {LANGS.map(l => <li><a href={href(l)} lang={HTML_LANG[l]} aria-current={l === lang ? "true" : undefined}>{LABEL[l]}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>{t(lang, "foot.copy")}</span>
+      <span><a href={href(lang, "privacy/")}>{t(lang, "pv.link")}</a></span>
+    </div>
+    <Fragment set:html={fill(BLOCKS.footDisc, lang)} />
+  </div>
+</footer>
+
+<style>
+  .g-exits { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; margin-top: 2.5rem; }
+  .g-exit { position: relative; display: grid; gap: 4px; padding: 16px 18px; border-radius: 16px; text-decoration: none; color: #1B1E29; background: #FFFFFF; box-shadow: 0 0 0 1px #E1EBED, 0 12px 26px -22px rgba(35,80,100,.5); }
+  .g-exit:hover { box-shadow: 0 0 0 1px #9DD5E6, 0 12px 26px -22px rgba(35,80,100,.5); }
+  .g-exit.next { background: #EFFCF1; box-shadow: 0 0 0 1px #BFE9C8; }
+  .g-exit .k { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5D6870; }
+  .g-exit .v { font-weight: 600; padding-right: 22px; }
+  .g-exit :global(svg) { position: absolute; right: 16px; bottom: 18px; width: 18px; height: 18px; }
+  .site-foot { margin-top: 4rem; padding-block: 56px 28px; background: #EAF6F9; color: #5D6870; }
+  html[data-has-sidebar] .site-foot { border-radius: 24px; margin-inline: calc(var(--sl-content-pad-x) * -1); }
+  .sf-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1fr); gap: 32px; }
+  .sf-brand { color: #1B1E29; text-decoration: none; font-weight: 600; font-size: 1.15rem; letter-spacing: -.03em; }
+  .sf-brand b { font-family: var(--font-serif); font-style: italic; font-weight: 600; }
+  .sf-np { margin: 12px 0 0; max-width: 30em; font-size: .94rem; }
+  .site-foot h2 { font-family: var(--font-sans); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #1B1E29; margin: 6px 0 12px; font-weight: 700; }
+  .site-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .site-foot a { color: #3A424C; text-decoration: none; }
+  .site-foot a:hover, .site-foot a[aria-current] { color: #1B1E29; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 680px) { .sf-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

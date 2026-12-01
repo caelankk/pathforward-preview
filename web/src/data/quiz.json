@@ -1,0 +1,157 @@
+[
+  {
+    "id": "app",
+    "a": 1,
+    "en": {
+      "q": "More than 1,200 colleges let you apply through one shared online application. What is it called?",
+      "o": [
+        "CSS Profile",
+        "Common App",
+        "SEVIS",
+        "UCAS"
+      ]
+    },
+    "zh": {
+      "q": "1200 多所大学可以通过同一个网申系统申请，它叫什么？",
+      "o": [
+        "CSS Profile",
+        "Common App",
+        "SEVIS",
+        "UCAS"
+      ]
+    },
+    "vi": {
+      "q": "Hơn 1.200 trường đại học cho phép nộp hồ sơ qua cùng một hệ thống trực tuyến. Hệ thống đó tên là gì?",
+      "o": [
+        "CSS Profile",
+        "Common App",
+        "SEVIS",
+        "UCAS"
+      ]
+    }
+  },
+  {
+    "id": "english",
+    "a": 1,
+    "en": {
+      "q": "Which English tests do many U.S. colleges accept from international students?",
+      "o": [
+        "Only TOEFL",
+        "TOEFL, IELTS or the Duolingo English Test",
+        "Your own school’s English exam",
+        "No English test is ever needed"
+      ]
+    },
+    "zh": {
+      "q": "很多美国大学接受国际学生提交哪些英语考试成绩？",
+      "o": [
+        "只接受托福",
+        "托福、雅思或多邻国",
+        "你所在学校的英语考试",
+        "从来不需要英语考试"
+      ]
+    },
+    "vi": {
+      "q": "Nhiều trường đại học Mỹ chấp nhận chứng chỉ tiếng Anh nào từ học sinh quốc tế?",
+      "o": [
+        "Chỉ TOEFL",
+        "TOEFL, IELTS hoặc Duolingo English Test",
+        "Bài thi tiếng Anh ở trường của bạn",
+        "Không bao giờ cần chứng chỉ tiếng Anh"
+      ]
+    }
+  },
+  {
+    "id": "tests",
+    "a": 1,
+    "en": {
+      "q": "Do all U.S. colleges require the SAT or ACT?",
+      "o": [
+        "Yes, every college requires one",
+        "No, many are test-optional, and policies change",
+        "Only students from the U.S. take them",
+        "Only community colleges require them"
+      ]
+    },
+    "zh": {
+      "q": "所有美国大学都要求 SAT 或 ACT 成绩吗？",
+      "o": [
+        "是的，每所大学都要求",
+        "不是，很多学校可以不交成绩，而且政策常有变化",
+        "只有美国本地学生需要考",
+        "只有社区学院要求"
+      ]
+    },
+    "vi": {
+      "q": "Tất cả các trường đại học Mỹ đều yêu cầu SAT hoặc ACT phải không?",
+      "o": [
+        "Đúng, trường nào cũng yêu cầu",
+        "Không, nhiều trường không bắt buộc nộp điểm và chính sách có thể thay đổi",
+        "Chỉ học sinh Mỹ mới phải thi",
+        "Chỉ cao đẳng cộng đồng mới yêu cầu"
+      ]
+    }
+  },
+  {
+    "id": "aid",
+    "a": 2,
+    "en": {
+      "q": "Can international students get financial aid at U.S. colleges?",
+      "o": [
+        "No, never",
+        "Yes, every college pays the full cost",
+        "Yes, some colleges offer it, but it is limited",
+        "Only after the first year"
+      ]
+    },
+    "zh": {
+      "q": "国际学生能在美国大学拿到经济资助吗？",
+      "o": [
+        "不能，完全拿不到",
+        "能，每所大学都会全额资助",
+        "能，有些学校提供，但名额有限",
+        "要读完第一年才能申请"
+      ]
+    },
+    "vi": {
+      "q": "Học sinh quốc tế có thể nhận hỗ trợ tài chính ở các trường đại học Mỹ không?",
+      "o": [
+        "Không, không bao giờ",
+        "Có, trường nào cũng chi trả toàn bộ chi phí",
+        "Có, một số trường có hỗ trợ nhưng số suất có hạn",
+        "Chỉ sau khi học xong năm nhất"
+      ]
+    }
+  },
+  {
+    "id": "visa",
+    "a": 2,
+    "en": {
+      "q": "After you accept an offer, which form does your college send you so you can apply for an F-1 student visa?",
+      "o": [
+        "W-2",
+        "CSS Profile",
+        "I-20",
+        "Your transcript"
+      ]
+    },
+    "zh": {
+      "q": "接受录取后，学校会发给你哪份表格，让你去申请 F-1 学生签证？",
+      "o": [
+        "W-2",
+        "CSS Profile",
+        "I-20",
+        "成绩单"
+      ]
+    },
+    "vi": {
+      "q": "Sau khi bạn chấp nhận thư mời nhập học, trường sẽ gửi cho bạn giấy tờ nào để xin visa du học F-1?",
+      "o": [
+        "W-2",
+        "CSS Profile",
+        "I-20",
+        "Bảng điểm của bạn"
+      ]
+    }
+  }
+]

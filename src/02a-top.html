@@ -1,0 +1,191 @@
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<header class="nav" id="top">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top" data-scroll="top" data-i18n-attr="aria-label:nav.home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="m-bg" x="1" y="1" width="30" height="30" rx="10"/><path class="m-path" d="M7 23C12 22 14 12 23 9" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.4"/><circle class="m-dot" cx="23.5" cy="8.8" r="3.4" stroke-width="1.5"/></svg>
+      <span translate="no">Path<b>Forward</b></span>
+    </a>
+    <nav class="nav-links" data-i18n-attr="aria-label:nav.primary">
+      <a href="#about" data-scroll="about" data-i18n="nav.about"></a>
+      <a href="#roadmap" data-scroll="roadmap" data-i18n="nav.roadmap"></a>
+      <a href="#match" data-scroll="match" data-i18n="nav.match"></a>
+      <a href="#resources" data-scroll="resources" data-i18n="nav.resources"></a>
+      <a href="#team" data-scroll="team" data-i18n="nav.team"></a>
+      <a href="#involved" data-scroll="involved" data-i18n="nav.involved"></a>
+    </nav>
+    <div class="nav-end">
+      <div class="lang" role="group" data-i18n-attr="aria-label:nav.lang">
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true"><span class="full">English</span><span class="short">EN</span></button>
+        <button type="button" data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button>
+        <button type="button" data-lang="vi" lang="vi" aria-label="Tiếng Việt" aria-pressed="false"><span class="full">Tiếng Việt</span><span class="short">VI</span></button>
+        <span class="lang-thumb" aria-hidden="true"></span>
+      </div>
+      <a class="btn btn-primary btn-sm nav-cta" href="#involved" data-scroll="involved" data-i18n="hero.cta2"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-i18n-attr="aria-label:nav.menu">
+        <svg class="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="menu-panel" id="menu" hidden>
+    <div class="wrap">
+      <a href="#about" data-scroll="about" data-i18n="nav.about"></a>
+      <a href="#roadmap" data-scroll="roadmap" data-i18n="nav.roadmap"></a>
+      <a href="#match" data-scroll="match" data-i18n="nav.match"></a>
+      <a href="#resources" data-scroll="resources" data-i18n="nav.resources"></a>
+      <a href="#team" data-scroll="team" data-i18n="nav.team"></a>
+      <a href="#involved" data-scroll="involved" data-i18n="nav.involved"></a>
+      <a class="btn btn-primary" href="#involved" data-scroll="involved" data-i18n="hero.cta2"></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title" data-i18n-html="hero.title"></h1>
+        <p class="sub" data-i18n="hero.sub"></p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#roadmap" data-scroll="roadmap"><span data-i18n="hero.cta1"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+          <a class="btn btn-ghost" href="#involved" data-scroll="involved" data-i18n="hero.cta2"></a>
+        </div>
+        <ul class="hero-facts">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.f1"></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.f2"></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.f3"></span></li>
+        </ul>
+      </div>
+      <div class="stage-wrap">
+        <div class="stage" id="stage3d" role="img" data-i18n-attr="aria-label:scene.aria">
+          <div class="stage-fallback" aria-hidden="true"><span></span><span></span><span></span></div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <p class="stage-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3.6 15a1.6 1.6 0 0 1 2.6-1.8L9 16"/></svg><span data-i18n="scene.hint"></span></p>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="sealCircle" d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0"/></defs>
+            <circle class="seal-bg" cx="60" cy="60" r="57"/>
+            <circle class="seal-ring" cx="60" cy="60" r="31"/>
+            <g class="seal-spin"><text class="seal-text"><textPath href="#sealCircle" textLength="266" lengthAdjust="spacing" data-i18n="ill.seal"></textPath></text></g>
+            <text class="seal-mid" x="60" y="69" text-anchor="middle" data-i18n="stats.c"></text>
+          </svg>
+        </div>
+        <button class="motion-btn" type="button" aria-pressed="false" data-i18n-attr="aria-label:motion.pause;title:motion.pause">
+          <svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- The gap -->
+  <section class="band tint" id="about" aria-labelledby="gap-title">
+    <div class="wrap">
+      <div class="gap-head">
+        <div>
+          <h2 id="gap-title" data-i18n-html="gap.title"></h2>
+        </div>
+        <p class="lead" data-i18n="gap.lead"></p>
+      </div>
+      <div class="gap-cols">
+        <div class="gap-item reveal">
+          <div class="spot"><svg class="ill" viewBox="0 0 160 120" aria-hidden="true">
+            <ellipse class="shade" cx="84" cy="110" rx="48" ry="6"/>
+            <g class="float" style="--d:-1.4s"><circle class="f-butter s-ink" cx="28" cy="34" r="11"/><text class="t" x="23.5" y="39.5" font-size="14">$</text></g>
+            <g class="float" style="--d:-.4s"><circle class="f-butter s-ink" cx="142" cy="26" r="8"/><path class="s-ink nf" d="M142 22v8"/></g>
+            <g class="float">
+              <rect class="f-rose s-ink" x="56" y="86" width="12" height="16" rx="4"/><rect class="f-rose s-ink" x="100" y="86" width="12" height="16" rx="4"/>
+              <path class="f-rose s-ink" d="M68 40 L72 22 L86 34 Z"/>
+              <path class="f-rose s-ink" d="M44 66 C 44 42, 66 32, 86 32 C 108 32, 124 46, 124 64 C 124 82, 110 94, 88 94 L 62 94 C 52 94, 44 82, 44 66 Z"/>
+              <path class="s-ink nf" d="M45 60 c -9 -2 -10 -11 -4 -12 c 5 -1 4 6 -1 6"/>
+              <ellipse class="f-peach s-ink" cx="125" cy="66" rx="8" ry="10"/><circle class="f-ink" cx="123" cy="63" r="1.4"/><circle class="f-ink" cx="127" cy="69" r="1.4"/>
+              <circle class="f-ink" cx="108" cy="54" r="2.4"/><ellipse class="f-peach" cx="110" cy="66" rx="5" ry="3" opacity=".9"/>
+              <path class="s-ink nf" d="M74 40 h18"/>
+              <path class="shine" d="M56 54 c 3 -8 10 -13 18 -14 c -6 4 -10 9 -12 15 z"/>
+              <g transform="translate(80 72)"><path class="s-ink nf" d="M-7 0 v-6 a7 7 0 0 1 14 0 v6"/><rect class="f-butter s-ink" x="-10" y="0" width="20" height="16" rx="4"/><circle class="f-ink" cx="0" cy="7" r="2"/><path class="s-ink nf" d="M0 8v4"/></g>
+            </g>
+            <g transform="translate(18 84)"><path class="twinkle f-lav s-ink" style="--d:.6s" stroke-width="1.2" d="M0 -7 C1 -2 2 -1 7 0 C2 1 1 2 0 7 C-1 2 -2 1 -7 0 C-2 -1 -1 -2 0 -7Z"/></g>
+          </svg></div>
+          <h3 data-i18n="gap.1t"></h3><p data-i18n="gap.1b"></p>
+        </div>
+        <div class="gap-item reveal">
+          <div class="spot"><svg class="ill" viewBox="0 0 160 120" aria-hidden="true">
+            <ellipse class="shade" cx="80" cy="112" rx="40" ry="5"/>
+            <rect class="f-sky s-ink" x="52" y="12" width="56" height="96" rx="13"/>
+            <rect class="f-white s-ink" x="58" y="22" width="44" height="74" rx="7"/>
+            <rect class="f-lav-soft" x="62" y="28" width="28" height="9" rx="4.5"/><rect class="f-peach-soft" x="70" y="42" width="28" height="9" rx="4.5"/>
+            <rect class="f-lav-soft" x="62" y="56" width="22" height="9" rx="4.5"/><rect class="f-mint-soft" x="74" y="70" width="24" height="9" rx="4.5"/>
+            <path class="s-ink nf" d="M74 102 h12"/>
+            <g class="float"><path class="f-peach s-ink" d="M10 26 h40 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-24 l-10 8 v-8 h-6 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8z"/><text class="t" x="25" y="50" font-size="19">?</text></g>
+            <g class="float" style="--d:-2s"><path class="f-mint s-ink" d="M104 54 h40 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-6 v8 l-10 -8 h-24 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8z"/><text class="t" x="115" y="78" font-size="17">!?</text></g>
+            <path class="s-thin" d="M30 96 c 10 -14 22 6 12 10 s -6 -18 8 -14 s 4 14 -6 8"/>
+            <g transform="translate(140 22)"><path class="twinkle f-butter s-ink" style="--d:1s" stroke-width="1.2" d="M0 -8 C1 -2 2 -1 8 0 C2 1 1 2 0 8 C-1 2 -2 1 -8 0 C-2 -1 -1 -2 0 -8Z"/></g>
+          </svg></div>
+          <h3 data-i18n="gap.2t"></h3><p data-i18n="gap.2b"></p>
+        </div>
+        <div class="gap-item reveal">
+          <div class="spot"><svg class="ill" viewBox="0 0 160 120" aria-hidden="true">
+            <path class="f-mint s-ink" d="M10 112 C 30 86, 130 86, 150 112 Z"/>
+            <path class="s-thin" d="M40 100 l3 -6 l3 6 M114 102 l3 -6 l3 6 M60 106 l2 -4 l2 4"/>
+            <g class="sway"><rect class="f-peach-soft s-ink" x="76" y="28" width="8" height="70" rx="3"/>
+              <path class="f-lav s-ink" d="M84 34 H124 L134 44 L124 54 H84 Z"/><path class="s-thin" d="M92 44 h22"/>
+              <path class="f-butter s-ink" d="M76 60 H38 L28 70 L38 80 H76 Z"/><path class="s-thin" d="M44 70 h22"/></g>
+            <g class="float" style="--d:-1s"><path class="f-white s-ink" d="M14 34 a10 10 0 0 1 14 -12 a12 12 0 0 1 22 4 a9 9 0 0 1 -2 18 h-30 a9 9 0 0 1 -4 -10z"/><text class="t" x="27" y="40" font-size="16">?</text></g>
+            <g class="float" style="--d:-2.4s"><path class="f-white s-ink" d="M118 14 a7 7 0 0 1 10 -8 a8 8 0 0 1 15 3 a6 6 0 0 1 -1 12 h-21 a6 6 0 0 1 -3 -7z"/><text class="t" x="127" y="20" font-size="11">?</text></g>
+          </svg></div>
+          <h3 data-i18n="gap.3t"></h3><p data-i18n="gap.3b"></p>
+        </div>
+      </div>
+      <div class="answer reveal">
+        <div>
+          <h3 data-i18n="ans.title"></h3>
+          <p data-i18n="ans.body"></p>
+        </div>
+        <svg class="ill answer-ill" viewBox="0 0 260 200" aria-hidden="true">
+          <ellipse class="shade" cx="130" cy="186" rx="96" ry="8"/>
+          <path class="f-lav s-ink" d="M30 72 V170 C 70 162, 108 162, 130 174 C 152 162, 190 162, 230 170 V72 Z"/>
+          <path class="f-white s-ink" d="M130 74 C 105 62, 72 62, 40 70 V162 C 72 154, 105 154, 130 166 Z"/>
+          <path class="f-white s-ink" d="M130 74 C 155 62, 188 62, 220 70 V162 C 188 154, 155 154, 130 166 Z"/>
+          <path class="s-thin" d="M54 88 C 78 82, 102 84, 118 90 M54 104 C 78 98, 102 100, 118 106 M54 120 C 74 115, 92 116, 104 120 M142 90 C 158 84, 182 82, 206 88 M142 106 C 158 100, 182 98, 206 104 M142 122 C 158 116, 182 114, 196 118"/>
+          <path class="f-butter" opacity=".7" d="M142 132 C 158 127, 182 125, 206 130 v6 C 182 131, 158 133, 142 138 Z"/>
+          <g class="float"><path class="s-ink nf" d="M130 6 v-0 M104 18 l-6 -5 M156 18 l6 -5 M98 40 h-8 M162 40 h8"/>
+            <circle class="f-butter s-ink" cx="130" cy="38" r="21"/><path class="shine" d="M118 32 a13 13 0 0 1 9 -9 a9 9 0 0 0 -9 9z"/>
+            <rect class="f-lav-soft s-ink" x="121" y="57" width="18" height="11" rx="3"/><path class="s-thin" d="M124 46 l6 6 l6 -6"/></g>
+          <g class="float" style="--d:-1s"><rect class="f-peach s-ink" x="10" y="94" width="28" height="28" rx="8"/><text class="t" x="17" y="114" font-size="17">A</text></g>
+          <g class="float" style="--d:-2s"><rect class="f-mint s-ink" x="222" y="88" width="28" height="28" rx="8"/><text class="t" x="227" y="108" font-size="16">文</text></g>
+          <g class="float" style="--d:-3s"><rect class="f-butter s-ink" x="196" y="20" width="26" height="26" rx="8"/><text class="t" x="202" y="39" font-size="16">Ơ</text></g>
+          <g transform="translate(62 30)"><path class="twinkle f-lav s-ink" style="--d:.4s" stroke-width="1.2" d="M0 -9 C1 -2 2 -1 9 0 C2 1 1 2 0 9 C-1 2 -2 1 -9 0 C-2 -1 -1 -2 0 -9Z"/></g>
+        </svg>
+        <div class="offers">
+          <div class="offer">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+            <h4 data-i18n="offer.1t"></h4><p data-i18n="offer.1b"></p>
+          </div>
+          <div class="offer">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div>
+            <h4 data-i18n="offer.2t"></h4><p data-i18n="offer.2b"></p>
+          </div>
+          <div class="offer">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></div>
+            <h4 data-i18n="offer.3t"></h4><p data-i18n="offer.3b"></p>
+          </div>
+          <div class="offer">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 17v4M17 19h4"/></svg></div>
+            <h4 data-i18n="offer.4t"></h4><p data-i18n="offer.4b"></p>
+          </div>
+        </div>
+      </div>
+      <div class="mv reveal">
+        <h3 data-i18n="mv.title"></h3>
+        <dl class="mv-list">
+          <div class="mv-m"><dt data-i18n="mv.mLabel"></dt><dd data-i18n="mv.m"></dd></div>
+          <div class="mv-v"><dt data-i18n="mv.vLabel"></dt><dd data-i18n="mv.v"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+

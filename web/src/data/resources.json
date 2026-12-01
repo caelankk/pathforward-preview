@@ -1,0 +1,193 @@
+[
+  {
+    "type": "guide",
+    "tags": [
+      "china",
+      "vietnam"
+    ],
+    "en": {
+      "t": "Month-by-month application timeline",
+      "d": "What to do each month of grades 11 and 12, from test dates to decision day."
+    },
+    "zh": {
+      "t": "逐月申请时间表",
+      "d": "高二、高三每个月该做什么，从考试日期到放榜日。"
+    },
+    "vi": {
+      "t": "Lịch nộp hồ sơ theo từng tháng",
+      "d": "Việc cần làm mỗi tháng trong lớp 11 và 12, từ ngày thi đến ngày nhận kết quả."
+    },
+    "art": "timeline",
+    "tone": "lav"
+  },
+  {
+    "type": "partner",
+    "tags": [
+      "china",
+      "english"
+    ],
+    "en": {
+      "t": "Learning with Co&Learn",
+      "d": "Academic support, a research program and communication practice from our partner nonprofit in China."
+    },
+    "zh": {
+      "t": "Co&Learn 学习资源",
+      "d": "来自我们在中国的非营利合作伙伴：学术辅导、研究项目和表达练习。"
+    },
+    "vi": {
+      "t": "Học cùng Co&Learn",
+      "d": "Hỗ trợ học tập, chương trình nghiên cứu và luyện giao tiếp từ đối tác phi lợi nhuận của chúng tôi tại Trung Quốc."
+    },
+    "art": "colearn",
+    "tone": "mint"
+  },
+  {
+    "type": "guide",
+    "tags": [
+      "english",
+      "china",
+      "vietnam"
+    ],
+    "en": {
+      "t": "English tests compared",
+      "d": "Format, scoring and cost of TOEFL, IELTS and Duolingo, with links to free official practice."
+    },
+    "zh": {
+      "t": "英语考试对比",
+      "d": "托福、雅思、多邻国的题型、计分和费用对比，附官方免费练习链接。"
+    },
+    "vi": {
+      "t": "So sánh các bài thi tiếng Anh",
+      "d": "Hình thức thi, cách tính điểm và lệ phí của TOEFL, IELTS và Duolingo, kèm đường dẫn đến tài liệu luyện tập chính thức miễn phí."
+    },
+    "art": "tests",
+    "tone": "butter"
+  },
+  {
+    "type": "official",
+    "tags": [
+      "china",
+      "vietnam"
+    ],
+    "url": "https://educationusa.state.gov/",
+    "en": {
+      "t": "Find an EducationUSA adviser",
+      "d": "Free, official advising supported by the U.S. Department of State, with advisers in both China and Vietnam."
+    },
+    "zh": {
+      "t": "查找 EducationUSA 顾问",
+      "d": "由美国国务院支持的免费官方咨询，在中国和越南都设有顾问。"
+    },
+    "vi": {
+      "t": "Tìm cố vấn EducationUSA",
+      "d": "Tư vấn chính thức, miễn phí do Bộ Ngoại giao Mỹ hỗ trợ, có cố vấn ở cả Việt Nam và Trung Quốc."
+    },
+    "art": "edusa",
+    "tone": "sky"
+  },
+  {
+    "type": "guide",
+    "tags": [
+      "china"
+    ],
+    "en": {
+      "t": "Applying from a Chinese high school",
+      "d": "Transcripts, school reports and translations: what public and international schools in China need to prepare."
+    },
+    "zh": {
+      "t": "从中国高中申请美国大学",
+      "d": "成绩单、学校报告和翻译件：普通高中和国际学校分别需要准备什么。"
+    },
+    "vi": {
+      "t": "Nộp hồ sơ từ trường THPT ở Trung Quốc",
+      "d": "Bảng điểm, báo cáo của trường và bản dịch: trường công lập và trường quốc tế ở Trung Quốc cần chuẩn bị gì."
+    },
+    "art": "cn",
+    "tone": "peach"
+  },
+  {
+    "type": "guide",
+    "tags": [
+      "vietnam"
+    ],
+    "en": {
+      "t": "Applying from a Vietnamese high school",
+      "d": "Translating your học bạ, getting school documents ready, and preparing for the visa interview in Hanoi or Ho Chi Minh City."
+    },
+    "zh": {
+      "t": "从越南高中申请美国大学",
+      "d": "翻译成绩册（học bạ）、准备学校文件，以及在河内或胡志明市参加签证面试。"
+    },
+    "vi": {
+      "t": "Nộp hồ sơ từ trường THPT ở Việt Nam",
+      "d": "Dịch học bạ, chuẩn bị giấy tờ của trường và chuẩn bị phỏng vấn visa tại Hà Nội hoặc TP. Hồ Chí Minh."
+    },
+    "art": "vn",
+    "tone": "mint"
+  },
+  {
+    "type": "official",
+    "tags": [
+      "china",
+      "vietnam"
+    ],
+    "url": "https://studyinthestates.dhs.gov/",
+    "en": {
+      "t": "Study in the States: I-20 and F-1",
+      "d": "The U.S. government's guide to student visas, the SEVIS fee and arriving on campus."
+    },
+    "zh": {
+      "t": "Study in the States：I-20 与 F-1",
+      "d": "美国政府关于学生签证、SEVIS 费用和入学报到的官方指南。"
+    },
+    "vi": {
+      "t": "Study in the States: I-20 và F-1",
+      "d": "Hướng dẫn chính thức của chính phủ Mỹ về visa du học, phí SEVIS và việc đến trường nhập học."
+    },
+    "art": "sits",
+    "tone": "lav"
+  },
+  {
+    "type": "opportunity",
+    "tags": [
+      "china",
+      "vietnam"
+    ],
+    "en": {
+      "t": "Colleges that give aid to international students",
+      "d": "A list we check every year, with each school's aid policy and deadline."
+    },
+    "zh": {
+      "t": "为国际学生提供资助的大学",
+      "d": "我们每年核对一次的名单，包含各校的资助政策和截止日期。"
+    },
+    "vi": {
+      "t": "Các trường hỗ trợ tài chính cho học sinh quốc tế",
+      "d": "Danh sách được chúng tôi kiểm tra mỗi năm, kèm chính sách hỗ trợ và hạn nộp của từng trường."
+    },
+    "art": "aid",
+    "tone": "butter"
+  },
+  {
+    "type": "opportunity",
+    "tags": [
+      "china",
+      "vietnam",
+      "english"
+    ],
+    "en": {
+      "t": "Summer programs and competitions",
+      "d": "Free and low-cost programs we've checked that accept students from China and Vietnam."
+    },
+    "zh": {
+      "t": "暑期项目与竞赛",
+      "d": "我们核实过的免费或低价项目，接受中国和越南学生申请。"
+    },
+    "vi": {
+      "t": "Chương trình hè và cuộc thi",
+      "d": "Các chương trình miễn phí hoặc chi phí thấp đã được kiểm chứng, nhận học sinh Việt Nam và Trung Quốc."
+    },
+    "art": "summer",
+    "tone": "peach"
+  }
+]

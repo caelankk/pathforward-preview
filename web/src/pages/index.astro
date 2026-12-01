@@ -1,0 +1,48 @@
+---
+// The bare address opens the site in the visitor's language: a language in the old link (#zh), then the last
+// language they chose, then the browser's language. Without JavaScript, three plain links.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const site = "https://caelankk.github.io" + base + "/";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PathForward · Free study-abroad guidance</title>
+  <meta name="description" content="Free, reliable study-abroad guidance for students in China and Vietnam, run by students. 为中国和越南学生提供免费、可靠的留学指导。Hướng dẫn du học miễn phí, đáng tin cậy cho học sinh Việt Nam và Trung Quốc." />
+  <meta property="og:title" content="PathForward · Free study-abroad guidance" />
+  <meta property="og:image" content={site + "og.png"} />
+  <meta property="og:url" content={site} />
+  <link rel="icon" href={base + "/favicon.svg"} type="image/svg+xml" />
+  <link rel="alternate" hreflang="en" href={site + "en/"} />
+  <link rel="alternate" hreflang="zh-CN" href={site + "zh/"} />
+  <link rel="alternate" hreflang="vi" href={site + "vi/"} />
+  <link rel="alternate" hreflang="ko" href={site + "ko/"} />
+  <link rel="alternate" hreflang="ja" href={site + "ja/"} />
+  <script is:inline define:vars={{ base }}>
+    (function () {
+      var L = ["en", "zh", "vi", "ko", "ja"], l = null, h = (location.hash || "").slice(1).toLowerCase(), s = null;
+      try { s = localStorage.getItem("pf-lang"); } catch (e) {}
+      if (L.indexOf(h) > -1) l = h; else if (L.indexOf(s) > -1) l = s;
+      else {
+        var n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < n.length && !l; i++) { var x = String(n[i] || "").toLowerCase(); if (x.indexOf("zh") === 0) l = "zh"; else if (x.indexOf("vi") === 0) l = "vi"; else if (x.indexOf("ko") === 0) l = "ko"; else if (x.indexOf("ja") === 0) l = "ja"; else if (x.indexOf("en") === 0) l = "en"; }
+      }
+      location.replace(base + "/" + (l || "en") + "/");
+    })();
+  </script>
+  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.6 system-ui,sans-serif;background:#FCFDFD;color:#1B1E29}ul{list-style:none;padding:0 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px}a{color:inherit}</style>
+</head>
+<body>
+  <nav aria-label="Language">
+    <ul>
+      <li><a href={base + "/en/"}>English</a></li>
+      <li><a href={base + "/zh/"} lang="zh-CN">中文</a></li>
+      <li><a href={base + "/vi/"} lang="vi">Tiếng Việt</a></li>
+      <li><a href={base + "/ko/"} lang="ko">한국어</a></li>
+      <li><a href={base + "/ja/"} lang="ja">日本語</a></li>
+    </ul>
+  </nav>
+</body>
+</html>

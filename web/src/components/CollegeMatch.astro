@@ -1,0 +1,81 @@
+---
+// College match (moved from the single-page site): five questions, colleges ranked by fit with the reasons.
+import BLOCKS from "../data/blocks.json";
+import SCHOOLS from "../data/schools.json";
+import { fill, langOf, pick } from "../i18n";
+
+const lang = langOf(Astro.locals);
+const html = fill(BLOCKS.match, lang).replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, "<h1$1>$2</h1>");
+const data = { lang, schools: SCHOOLS, t: pick(lang, ["m.", "sep"]) };
+---
+
+<div class="pf not-content"><Fragment set:html={html} /></div>
+<script type="application/json" id="match-data" set:html={JSON.stringify(data)} />
+
+<script>
+  const D = JSON.parse(document.getElementById("match-data")!.textContent || "{}");
+  const T: Record<string, string> = D.t;
+  const t = (k: string, v?: Record<string, string | number>) => { let s = T[k] ?? k; if (v) for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
+  const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+  const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as HTMLElement[];
+  const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>';
+  const KEYS = ["field", "region", "size", "setting", "aid"] as const;
+  const M: Record<string, string | null> = { field: null, region: null, size: null, setting: null, aid: null };
+  let shown = 6;
+  const S = (D.schools as any[]).map((r, i) => ({ i, name: r[0], zh: r[1], place: r[2], region: r[3], size: r[4], setting: r[5], kind: r[6], control: r[7], fields: String(r[8]).split(" "), aid: !!r[9], url: r[10] }));
+  const zh = D.lang === "zh";
+
+  function render() {
+    const list = $("#m-list"), answered = KEYS.some(k => M[k] !== null);
+    $("#m-reset").hidden = !answered; $("#m-ask").hidden = true;
+    if (!answered) { list.innerHTML = '<p class="m-empty">' + esc(t("m.empty")) + "</p>"; $("#m-count").textContent = ""; return; }
+    const real = (k: string) => M[k] && M[k] !== "any";
+    const crit = ["field", "region", "size", "setting"].filter(real).length + (M.aid === "yes" ? 1 : 0);
+    const rows = S.map(s => {
+      let sc = 0; const why: [string, string][] = [];
+      if (real("field") && s.fields.includes(M.field!)) { sc += 3; let fx = t("m." + M.field); if (!zh) fx = fx.charAt(0).toLowerCase() + fx.slice(1); why.push(["", t("m.knownFor", { x: fx })]); }
+      if (real("region") && s.region === M.region) { sc += 4; why.push(["", t("m." + M.region)]); }
+      if (real("size") && s.size === M.size) { sc += 2; why.push(["", t("m." + M.size)]); }
+      if (real("setting") && s.setting === M.setting) { sc += 2; why.push(["", t("m." + M.setting)]); }
+      if (M.aid === "yes" && s.aid) sc += 3;
+      if (s.aid && M.aid !== "no") why.push(["aid", t("m.aid")]);
+      return { s, sc, why };
+    }).filter(r => crit === 0 || r.sc > 0).sort((a, b) => b.sc - a.sc || a.s.i - b.s.i);
+    $("#m-count").textContent = t("m.count", { n: rows.length, total: S.length });
+    if (!rows.length) { list.innerHTML = '<p class="m-empty">' + esc(t("m.none")) + "</p>"; return; }
+    $("#m-ask").hidden = false;
+    list.innerHTML = '<ul class="m-list">' + rows.slice(0, shown).map(r => {
+      const s = r.s;
+      const title = zh ? esc(s.zh) + '<span class="alt" lang="en">' + esc(s.name) + "</span>" : '<span lang="en">' + esc(s.name) + "</span>";
+      const meta = '<span translate="no">' + esc(s.place) + "</span> · " + esc(t("m." + s.region)) + " · " + esc(t("m." + s.control)) + " · " + esc(t("m.k." + s.kind));
+      const why = r.why.length ? '<ul class="m-why" aria-label="' + esc(t("m.why")) + '">' + r.why.map(w => "<li" + (w[0] ? ' class="' + w[0] + '"' : "") + ">" + tick + esc(w[1]) + "</li>").join("") + "</ul>" : "";
+      const aidCheck = !s.aid && (M.aid === "yes" || M.aid === "unsure") ? '<p class="m-aidcheck">' + esc(t("m.aidCheck")) + "</p>" : "";
+      return '<li class="m-card"><h4>' + title + "</h4>" +
+        '<a class="m-link" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("m.visit")) + '<span class="sr"> · ' + esc(zh ? s.zh : s.name) + "</span>" + ext + "</a>" +
+        '<p class="m-meta">' + meta + "</p>" + why + aidCheck + "</li>";
+    }).join("") + "</ul>" + (rows.length > shown ? '<button class="btn btn-ghost btn-sm m-more" type="button" id="m-more">' + esc(t("m.more")) + "</button>" : "");
+  }
+  $("#m-form").addEventListener("click", e => {
+    const el = e.target as HTMLElement;
+    const chip = el.closest(".m-q .chip") as HTMLElement | null;
+    if (chip) {
+      const fs = chip.closest(".m-q")!, k = fs.getAttribute("data-q")!, v = chip.getAttribute("data-v");
+      M[k] = M[k] === v ? null : v;
+      $$(".chip", fs).forEach(c => c.setAttribute("aria-pressed", String(c.getAttribute("data-v") === M[k])));
+      shown = 6; render(); return;
+    }
+    if (el.closest("#m-reset")) {
+      KEYS.forEach(k => { M[k] = null; });
+      $$(".m-q .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+      shown = 6; render(); ($(".m-q .chip") as HTMLButtonElement)?.focus();
+    }
+  });
+  $("#m-list").addEventListener("click", e => {
+    if (!(e.target as HTMLElement).closest("#m-more")) return;
+    const before = $$(".m-card").length; shown += 6; render();
+    const card = $$(".m-card")[before]; (card?.querySelector(".m-link") as HTMLElement | null)?.focus({ preventScroll: true });
+  });
+  render();
+</script>

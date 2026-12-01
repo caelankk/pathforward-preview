@@ -1,0 +1,363 @@
+---
+// Site header: logo, main navigation with a sliding highlight, an animated guides menu, search,
+// a five-language picker and the mentor button. On narrow screens everything moves into one menu.
+import Search from "@astrojs/starlight/components/Search.astro";
+import { CATEGORIES } from "../../data/catalog";
+import { t, href, langOf, LANGS, LANG_NAME, HTML_LANG } from "../../i18n";
+
+const lang = langOf(Astro.locals);
+const id = Astro.locals.starlightRoute?.id ?? "";
+const page = id.replace(/^[a-z]{2}(\/|$)/, "");
+const here = (p: string) => page.startsWith(p);
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+// the same page in another language
+const swap = (to: string) => Astro.url.pathname.replace(new RegExp("^" + BASE + "/" + lang + "(/|$)"), BASE + "/" + to + "/");
+const SHORT: Record<string, string> = { en: "EN", zh: "中文", vi: "VI", ko: "한국어", ja: "日本語" };
+const ENG: Record<string, string> = { en: "English", zh: "Chinese", vi: "Vietnamese", ko: "Korean", ja: "Japanese" };
+// one small icon per guide category
+const ICON: Record<string, string> = {
+  understand: '<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M7 12.5V17c3 2 7 2 10 0v-4.5"/>',
+  tests: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  opportunities: '<path d="M8 4h8v4a4 4 0 0 1-8 0V4z"/><path d="M12 12v4M9 20h6M5 5H3v1a3 3 0 0 0 3 3M19 5h2v1a3 3 0 0 1-3 3"/>',
+  apply: '<path d="M4 12l16-8-5 16-3-7-8-1z"/>',
+  costs: '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+  visa: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>'
+};
+const TONE: Record<string, string> = { understand: "blue", tests: "mint", opportunities: "cream", apply: "pink", costs: "mint", visa: "blue" };
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+---
+
+<div class="pfh">
+  <a class="pfh-brand" href={href(lang)} aria-label={t(lang, "nav.home")}>
+    <svg class="pfh-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="10" fill="#CFECF3"/><path class="pfh-trail" d="M7 23C12 22 14 12 23 9" fill="none" stroke="#1D1A26" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.4"/><circle cx="23.5" cy="8.8" r="3.4" fill="#F9B2D7" stroke="#1D1A26" stroke-width="1.5"/></svg>
+    <span translate="no">Path<b>Forward</b></span>
+  </a>
+
+  <nav class="pfh-nav" aria-label={t(lang, "nav.primary")}>
+    <span class="pfh-glide" aria-hidden="true"></span>
+    <a href={href(lang, "roadmap/")} aria-current={here("roadmap") ? "page" : undefined}>{t(lang, "n.roadmap")}</a>
+    <div class="pfh-dd">
+      <button type="button" class="pfh-dd-btn" aria-expanded="false" aria-controls="pfh-guides" data-current={here("guides") ? "" : undefined}>
+        {t(lang, "n.guides")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="pfh-pop pfh-dd-panel" id="pfh-guides" data-open="false">
+        <div class="pfh-cats">
+          {CATEGORIES.map(c => (
+            <div class="pfh-cat">
+              <p><span class={`ic ${TONE[c.id]}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON[c.id]} /></span>{(c.label as any)[lang]}</p>
+              <ul>{c.guides.map(g => <li><a href={href(lang, `guides/us/${g.slug}/`)}>{(g.title as any)[lang]}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <a class="pfh-all" href={href(lang, "guides/")}>{t(lang, "n.allGuides")}<Fragment set:html={arrow} /></a>
+      </div>
+    </div>
+    <a href={href(lang, "tools/")} aria-current={here("tools") ? "page" : undefined}>{t(lang, "n.tools")}</a>
+    <a href={href(lang, "about/")} aria-current={here("about") ? "page" : undefined}>{t(lang, "n.about")}</a>
+  </nav>
+
+  <div class="pfh-search"><Search /></div>
+
+  <div class="pfh-end">
+    <div class="pfh-lang">
+      <button type="button" class="pfh-lang-btn" aria-expanded="false" aria-controls="pfh-langs" aria-label={t(lang, "n.lang")}>
+        <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+        <span lang={HTML_LANG[lang]}>{SHORT[lang]}</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="pfh-pop pfh-langs" id="pfh-langs" data-open="false">
+        {LANGS.map(l => (
+          <li><a href={swap(l)} lang={HTML_LANG[l]} hreflang={HTML_LANG[l]} aria-current={l === lang ? "true" : undefined}>
+            <b>{LANG_NAME[l]}</b><small>{ENG[l]}</small>
+            {l === lang && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>}
+          </a></li>
+        ))}
+      </ul>
+    </div>
+    <a class="pfh-cta" href={href(lang, "ask/")}>
+      <span class="full">{t(lang, "n.ask")}</span><span class="short">{t(lang, "n.askShort")}</span><Fragment set:html={arrow} />
+    </a>
+    <button type="button" class="pfh-menu-btn" aria-expanded="false" aria-controls="pfh-menu">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr-only">{t(lang, "n.menu")}</span>
+    </button>
+  </div>
+</div>
+
+<div class="pfh-menu" id="pfh-menu" data-open="false">
+  <div class="pfh-menu-in">
+    <ul class="pfh-menu-main">
+      <li><a href={href(lang)}>{t(lang, "n.home")}</a></li>
+      <li><a href={href(lang, "roadmap/")}>{t(lang, "n.roadmap")}</a></li>
+      <li><a href={href(lang, "tools/")}>{t(lang, "n.tools")}</a></li>
+      <li><a href={href(lang, "about/")}>{t(lang, "n.about")}</a></li>
+      <li><a href={href(lang, "ask/")}>{t(lang, "n.ask")}</a></li>
+    </ul>
+    <p class="pfh-menu-h">{t(lang, "n.guides")}</p>
+    {CATEGORIES.map(c => (
+      <div class="pfh-menu-cat">
+        <p><span class={`ic ${TONE[c.id]}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON[c.id]} /></span>{(c.label as any)[lang]}</p>
+        <ul>{c.guides.map(g => <li><a href={href(lang, `guides/us/${g.slug}/`)}>{(g.title as any)[lang]}</a></li>)}</ul>
+      </div>
+    ))}
+    <p class="pfh-menu-h">{t(lang, "n.lang")}</p>
+    <ul class="pfh-menu-langs">
+      {LANGS.map(l => <li><a href={swap(l)} lang={HTML_LANG[l]} aria-current={l === lang ? "true" : undefined}>{LANG_NAME[l]}</a></li>)}
+    </ul>
+  </div>
+</div>
+
+<script>
+  // Panels (guides menu, language list, phone menu): open with a button, close with Escape, a click outside, or another panel opening.
+  type Panel = { btn: HTMLButtonElement; el: HTMLElement };
+  const panels: Panel[] = [];
+  const setOpen = (p: Panel, open: boolean) => {
+    p.btn.setAttribute("aria-expanded", String(open));
+    p.el.dataset.open = String(open);
+    if (p.el.id === "pfh-menu") document.documentElement.classList.toggle("pfh-menu-open", open);
+  };
+  function wire(btnSel: string, id: string) {
+    const btn = document.querySelector<HTMLButtonElement>(btnSel), el = document.getElementById(id);
+    if (!btn || !el) return;
+    const p = { btn, el }; panels.push(p);
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      panels.forEach(q => q !== p && setOpen(q, false));
+      setOpen(p, open);
+    });
+  }
+  wire(".pfh-dd-btn", "pfh-guides");
+  wire(".pfh-lang-btn", "pfh-langs");
+  wire(".pfh-menu-btn", "pfh-menu");
+  document.addEventListener("click", e => panels.forEach(p => { if (p.el.dataset.open === "true" && !p.el.contains(e.target as Node)) setOpen(p, false); }));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    panels.forEach(p => { if (p.el.dataset.open === "true") { setOpen(p, false); p.btn.focus(); } });
+  });
+
+  // Hover highlight for the nav (mouse only). The current page has its own fixed pill in CSS, so nothing moves on load.
+  // The hover pill appears in place under the first item the mouse enters, slides between items while the mouse stays
+  // in the nav, and fades out where it is when the mouse leaves: it never flies back across the bar.
+  const nav = document.querySelector<HTMLElement>(".pfh-nav"), glide = document.querySelector<HTMLElement>(".pfh-glide");
+  if (nav && glide) {
+    const items = Array.from(nav.querySelectorAll<HTMLElement>(":scope > a, .pfh-dd-btn"));
+    let shown = false;
+    const place = (el: HTMLElement) => {
+      // measured against the nav itself: the guides button sits inside its own positioned wrapper
+      const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      glide.style.transform = `translateX(${r.left - n.left}px)`;
+      glide.style.width = r.width + "px";
+    };
+    items.forEach(i => i.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "mouse") return;
+      if (!shown) {
+        glide.classList.add("instant"); place(i); void glide.offsetWidth; glide.classList.remove("instant");
+        glide.classList.add("on"); shown = true;
+      } else place(i);
+    }));
+    nav.addEventListener("pointerleave", () => { glide.classList.remove("on"); shown = false; });
+  }
+
+  // Suggested searches under the search box, in the page's language
+  const SUGGEST: Record<string, [string, string[]]> = {
+    en: ["Try:", ["CSS Profile", "TOEFL", "Early Decision", "F-1 visa", "community college"]],
+    zh: ["试试：", ["CSS Profile", "托福", "早申", "F-1 签证", "社区学院"]],
+    vi: ["Thử tìm:", ["CSS Profile", "TOEFL", "học bổng", "visa F-1", "cao đẳng cộng đồng"]],
+    ko: ["추천 검색:", ["CSS Profile", "TOEFL", "장학금", "F-1 비자", "커뮤니티 칼리지"]],
+    ja: ["おすすめ:", ["CSS Profile", "TOEFL", "奨学金", "F-1 ビザ", "コミュニティ・カレッジ"]]
+  };
+  const box = document.querySelector("site-search .search-container");
+  const [label, words] = SUGGEST[(document.documentElement.lang || "en").slice(0, 2)] || SUGGEST.en;
+  if (box && !box.querySelector(".pf-search-tips")) {
+    const tips = document.createElement("div");
+    tips.className = "pf-search-tips";
+    tips.append(Object.assign(document.createElement("span"), { textContent: label }));
+    words.forEach(w => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: w });
+      b.addEventListener("click", () => {
+        const input = box.querySelector<HTMLInputElement>("input");
+        if (!input) return;
+        input.value = w; input.dispatchEvent(new Event("input", { bubbles: true })); input.focus();
+      });
+      tips.append(b);
+    });
+    box.prepend(tips);
+  }
+
+  // Page-to-page motion, part 2 (part 1 is the inline <head> script in astro.config.ts).
+  // Leaving: a click on a link to another page of this site fades the body out, notes where the current-item pills
+  // were, then follows the link. Arriving: the body fades in (CSS), and a ghost pill slides from the old spot to the
+  // new current item in the guide sidebar and in the top nav, then hands over to the real pill.
+  {
+    const html = document.documentElement;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+    type Box = { x: number; y: number; w: number; h: number };
+    const sbNow = () => document.querySelector<HTMLElement>('.sidebar-content a[aria-current="page"]');
+    const navNow = () => document.querySelector<HTMLElement>('.pfh-nav > a[aria-current="page"], .pfh-dd-btn[data-current]');
+    const box = (el: HTMLElement | null): Box | null => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+    };
+    const isGuide = (path: string) => /\/guides\/us\/[^/]+\/$/.test(path);
+
+    document.addEventListener("click", e => {
+      if (reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
+      if (url.pathname === location.pathname && url.search === location.search) return; // same page / in-page anchor
+      e.preventDefault();
+      try { sessionStorage.setItem("pf-nav", JSON.stringify({ t: Date.now(), sb: box(sbNow()), nav: box(navNow()) })); } catch {}
+      html.classList.add("pf-leave");
+      if (!isGuide(url.pathname)) html.classList.add("pf-leave-sb"); // the next page has no guide sidebar
+      setTimeout(() => location.assign(url.href), 130);
+    });
+    // coming back with the Back button can restore this page from memory, still faded: undo that
+    addEventListener("pageshow", e => { if (e.persisted) html.classList.remove("pf-leave", "pf-leave-sb", "pf-enter", "pf-sb-hold", "pf-nav-hold"); });
+
+    // the <head> script already decided whether this page was reached through the site (it adds pf-enter);
+    // this script can run a few seconds later on a slow connection, so it follows that decision instead of re-checking the time
+    let from: { t: number; sb: Box | null; nav: Box | null } | null = null;
+    try { from = JSON.parse(sessionStorage.getItem("pf-nav") || "null"); sessionStorage.removeItem("pf-nav"); } catch {}
+    const arriving = html.classList.contains("pf-enter");
+    const slide = (start: Box | null, target: HTMLElement | null, host: HTMLElement | null, kind: string, hold: string) => {
+      const end = box(target);
+      if (!start || !end || !host || (Math.abs(start.y - end.y) < 2 && Math.abs(start.x - end.x) < 2)) { html.classList.remove(hold); return; }
+      const hb = host.getBoundingClientRect();
+      const g = document.createElement("span");
+      g.className = "pf-ghost " + kind;
+      Object.assign(g.style, { left: end.x - hb.left + host.scrollLeft + "px", top: end.y - hb.top + host.scrollTop + "px", width: end.w + "px", height: end.h + "px" });
+      host.append(g);
+      const anim = g.animate([
+        { transform: `translate(${start.x - end.x}px, ${start.y - end.y}px)`, width: start.w + "px", height: start.h + "px" },
+        { transform: "none", width: end.w + "px", height: end.h + "px" }
+      ], { duration: 420, easing: "cubic-bezier(.16, 1, .3, 1)" });
+      anim.finished.then(() => { html.classList.remove(hold); g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.then(() => g.remove()); }, () => { html.classList.remove(hold); g.remove(); });
+    };
+    if (from && arriving && !reduce) {
+      slide(from.sb, sbNow(), document.querySelector<HTMLElement>(".sidebar-content"), "sb", "pf-sb-hold");
+      slide(from.nav, navNow(), document.querySelector<HTMLElement>(".pfh-nav"), "nav", "pf-nav-hold");
+    } else html.classList.remove("pf-sb-hold", "pf-nav-hold");
+    if (arriving) setTimeout(() => html.classList.remove("pf-enter", "pf-enter-sb"), 450);
+  }
+
+  // remember the language being read, so the bare address opens it next time
+  try { localStorage.setItem("pf-lang", (document.documentElement.lang || "en").slice(0, 2)); } catch {}
+</script>
+
+<style>
+  .pfh { display: flex; align-items: center; gap: 1.25rem; height: 100%; }
+  .pfh-brand { display: flex; align-items: center; gap: 9px; color: #1B1E29; text-decoration: none; font-weight: 600; font-size: 1.18rem; letter-spacing: -.03em; flex-shrink: 0; line-height: 1; }
+  .pfh-brand b { font-weight: 600; font-family: var(--font-serif); font-style: italic; letter-spacing: -.01em; }
+  .pfh-mark { width: 30px; height: 30px; transition: transform .5s var(--spring); }
+  .pfh-brand:hover .pfh-mark { transform: rotate(-8deg) scale(1.06); }
+  .pfh-brand:hover .pfh-trail { animation: pfh-trail 1.2s linear infinite; }
+  @keyframes pfh-trail { to { stroke-dashoffset: -10.8; } }
+
+  /* nav with a sliding highlight */
+  .pfh-nav { position: relative; display: flex; align-items: center; gap: 2px; }
+  .pfh-glide { position: absolute; left: 0; top: 50%; height: 40px; margin-top: -20px; width: 0; border-radius: 999px; background: #F1F6F7; opacity: 0; pointer-events: none;
+    transition: transform .3s var(--spring), width .3s var(--spring), opacity .18s ease; }
+  .pfh-glide.on { opacity: 1; }
+  .pfh-glide.instant { transition: none; }
+  .pfh-nav > a, .pfh-dd-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border-radius: 999px; color: #3A424C; font: inherit; font-size: .95rem; font-weight: 500; text-decoration: none; background: none; border: 0; cursor: pointer; transition: color .2s; white-space: nowrap; }
+  .pfh-nav > a:hover, .pfh-dd-btn:hover, .pfh-nav > a[aria-current="page"], .pfh-dd-btn[data-current] { color: #1B1E29; }
+  .pfh-nav > a[aria-current="page"], .pfh-dd-btn[data-current] { font-weight: 650; background: #EAF6F9; box-shadow: inset 0 0 0 1px rgba(157, 213, 230, .55); }
+  .pfh-dd-btn[aria-expanded="true"]:not([data-current]) { background: #F1F6F7; }
+  .pfh-nav > a:focus-visible, .pfh-dd-btn:focus-visible { outline: 2px solid #1D1A26; outline-offset: 2px; }
+  .pfh-nav > a:active, .pfh-dd-btn:active { transform: scale(.96); }
+  .pfh-nav > a, .pfh-dd-btn { transition: color .2s, transform .2s var(--spring); }
+  .pfh-dd-btn svg, .pfh-lang-btn .chev { width: 16px; height: 16px; transition: transform .3s var(--spring); }
+  .pfh-dd-btn[aria-expanded="true"] svg, .pfh-lang-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .pfh-dd { position: relative; }
+
+  /* shared pop-over animation */
+  .pfh-pop { position: absolute; z-index: 60; top: calc(100% + 12px); opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top left;
+    transition: opacity .18s ease, transform .28s var(--spring), visibility 0s linear .28s; }
+  .pfh-pop[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .32s var(--spring), visibility 0s; }
+  .pfh-dd-panel { left: -12px; width: min(48rem, 92vw); padding: 22px 24px 18px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(27,30,41,.06), 0 30px 60px -28px rgba(35,80,100,.45); }
+  .pfh-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 26px; }
+  .pfh-cat p, .pfh-menu-cat p { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: #1B1E29; }
+  .ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; }
+  .ic svg { width: 17px; height: 17px; }
+  .ic.blue { background: #CFECF3; } .ic.mint { background: #DAF9DE; } .ic.cream { background: #F1F8C9; } .ic.pink { background: #FBD3E7; }
+  .pfh-cat ul, .pfh-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .pfh-cat a { display: block; padding: 6px 10px; margin-left: 27px; border-radius: 10px; color: #3A424C; text-decoration: none; font-size: .93rem; transition: background .15s, color .15s, transform .25s var(--spring); }
+  .pfh-cat a:hover { background: #EAF6F9; color: #1B1E29; transform: translateX(3px); }
+  .pfh-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #E1EBED; width: 100%; color: #1B1E29; font-weight: 650; font-size: .9rem; text-decoration: none; }
+  .pfh-all :global(svg) { width: 16px; height: 16px; transition: transform .25s var(--spring); }
+  .pfh-all:hover :global(svg) { transform: translateX(4px); }
+
+  .pfh-search { flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+  .pfh-end { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+
+  /* language picker */
+  .pfh-lang { position: relative; }
+  .pfh-lang-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px 0 12px; border-radius: 999px; border: 0; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E1EBED; color: #1B1E29; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; transition: box-shadow .2s, background .2s; }
+  .pfh-lang-btn:hover, .pfh-lang-btn[aria-expanded="true"] { background: #EAF6F9; box-shadow: inset 0 0 0 1px #9DD5E6; }
+  .pfh-lang-btn .globe { width: 18px; height: 18px; color: #3F8AA3; transition: transform .6s var(--spring); }
+  .pfh-lang-btn:hover .globe { transform: rotate(-25deg); }
+  .pfh-langs { right: 0; left: auto; transform-origin: top right; min-width: 15rem; margin: 0; padding: 8px; list-style: none; border-radius: 20px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(27,30,41,.06), 0 30px 60px -28px rgba(35,80,100,.45); }
+  .pfh-langs a { display: grid; grid-template-columns: minmax(0, 1fr) 18px; grid-template-rows: auto auto; column-gap: 10px; padding: 9px 12px; border-radius: 13px; color: #1B1E29; text-decoration: none; transition: background .15s; }
+  .pfh-langs a:hover { background: #F3F8F8; }
+  .pfh-langs a[aria-current] { background: #EAF6F9; }
+  .pfh-langs b { font-weight: 650; font-size: .95rem; }
+  .pfh-langs small { grid-row: 2; color: #5D6870; font-size: .76rem; }
+  .pfh-langs svg { grid-row: 1 / span 2; grid-column: 2; align-self: center; width: 18px; height: 18px; color: #3F8AA3; }
+
+  /* mentor button with a light sweep and a nudging arrow */
+  .pfh-cta { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 18px; border-radius: 999px; background: #1D1A26; color: #FFFFFF; font-size: .9rem; font-weight: 650; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -14px rgba(27,30,41,.7); transition: transform .3s var(--spring), box-shadow .3s; }
+  .pfh-cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); transition: left .6s ease; }
+  .pfh-cta:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px #FCFDFD, 0 0 0 5px #F9B2D7, 0 14px 26px -14px rgba(27,30,41,.7); }
+  .pfh-cta:hover::after { left: 120%; }
+  .pfh-cta :global(svg) { width: 16px; height: 16px; transition: transform .3s var(--spring); }
+  .pfh-cta:hover :global(svg) { transform: translateX(3px); }
+  .pfh-cta .short { display: none; }
+
+  /* phone menu button turns into an X */
+  .pfh-menu-btn { display: none; width: 42px; height: 42px; place-items: center; border-radius: 13px; border: 0; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E1EBED; color: #1B1E29; cursor: pointer; }
+  .bars { position: relative; width: 18px; height: 14px; }
+  .bars i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s var(--spring), opacity .2s; }
+  .bars i:nth-child(1) { top: 0; } .bars i:nth-child(2) { top: 6px; } .bars i:nth-child(3) { top: 12px; }
+  .pfh-menu-btn[aria-expanded="true"] .bars i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .pfh-menu-btn[aria-expanded="true"] .bars i:nth-child(2) { opacity: 0; transform: scaleX(.2); }
+  .pfh-menu-btn[aria-expanded="true"] .bars i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .pfh-menu { position: fixed; z-index: 70; top: var(--sl-nav-height); left: 0; right: 0; bottom: 0; overflow-y: auto; overscroll-behavior: contain; background: #FCFDFD; border-top: 1px solid #E1EBED;
+    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--spring), visibility 0s linear .3s; }
+  .pfh-menu[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .35s var(--spring), visibility 0s; }
+  :global(html.pfh-menu-open) { overflow: hidden; }
+  .pfh-menu-in { max-width: 40rem; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-left, 0px)) 48px max(16px, env(safe-area-inset-right, 0px)); }
+  .pfh-menu-main a { display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid #E1EBED; color: #1B1E29; text-decoration: none; font-size: 1.08rem; font-weight: 650; }
+  .pfh-menu[data-open="true"] .pfh-menu-main li { animation: pfh-in .45s var(--spring) both; }
+  .pfh-menu[data-open="true"] .pfh-menu-main li:nth-child(2) { animation-delay: .03s; } .pfh-menu[data-open="true"] .pfh-menu-main li:nth-child(3) { animation-delay: .06s; }
+  .pfh-menu[data-open="true"] .pfh-menu-main li:nth-child(4) { animation-delay: .09s; } .pfh-menu[data-open="true"] .pfh-menu-main li:nth-child(5) { animation-delay: .12s; }
+  @keyframes pfh-in { from { opacity: 0; transform: translateY(8px); } }
+  .pfh-menu-h { margin: 26px 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5D6870; }
+  .pfh-menu-cat { margin-top: 14px; }
+  .pfh-menu-cat a { display: block; padding: 8px 4px 8px 37px; color: #3A424C; text-decoration: none; }
+  .pfh-menu-langs { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)) !important; gap: 8px !important; }
+  .pfh-menu-langs a { display: block; padding: 11px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E1EBED; color: #1B1E29; text-decoration: none; font-weight: 600; text-align: center; }
+  .pfh-menu-langs a[aria-current] { background: #1D1A26; color: #FFFFFF; box-shadow: none; }
+
+  @media (max-width: 72rem) {
+    .pfh-cta .full { display: none; }
+    .pfh-cta .short { display: inline; }
+  }
+  @media (max-width: 62rem) {
+    .pfh-nav, .pfh-lang { display: none; }
+    .pfh-menu-btn { display: grid; }
+  }
+  @media (max-width: 34rem) {
+    .pfh { gap: .5rem; }
+    .pfh-cta { display: none; }
+    .pfh-brand span { font-size: 1.05rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pfh-glide, .pfh-pop, .pfh-menu, .pfh-cta, .pfh-cta::after, .pfh-mark { transition: none !important; animation: none !important; }
+  }
+</style>

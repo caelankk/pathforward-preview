@@ -1,0 +1,192 @@
+/* Starlight in PathForward's colours: blue, mint and cream carry the page, pink is the accent, ink for text and buttons.
+   The site is light only. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  color-scheme: light;
+  --sl-color-white: #1B1E29;
+  --sl-color-gray-1: #262B36;
+  --sl-color-gray-2: #3A424C;
+  --sl-color-gray-3: #5D6870;
+  --sl-color-gray-4: #87939A;
+  --sl-color-gray-5: #C8D5D9;
+  --sl-color-gray-6: #E6EFF1;
+  --sl-color-gray-7: #F3F8F8;
+  --sl-color-black: #FCFDFD;
+  --sl-color-accent-low: #EAF6F9;
+  --sl-color-accent: #1D1A26;
+  --sl-color-accent-high: #1D1A26;
+  --sl-color-text: #2A303A;
+  --sl-color-text-accent: #1D1A26;
+  --sl-color-text-invert: #FFFFFF;
+  --sl-color-bg: #FCFDFD;
+  --sl-color-bg-nav: #FCFDFD;
+  --sl-color-bg-sidebar: #FCFDFD;
+  --sl-color-bg-inline-code: #EAF6F9;
+  --sl-color-bg-accent: #1D1A26;
+  --sl-color-hairline-light: #E1EBED;
+  --sl-color-hairline: #E1EBED;
+  --sl-color-hairline-shade: #C8D5D9;
+  /* asides: note = blue, tip = mint, caution = cream, danger = pink */
+  --sl-color-blue-low: #EAF6F9; --sl-color-blue: #3F8AA3; --sl-color-blue-high: #1F5A6E;
+  --sl-color-green-low: #EFFCF1; --sl-color-green: #4FA66A; --sl-color-green-high: #24613A;
+  --sl-color-orange-low: #FBFFEE; --sl-color-orange: #A8A23A; --sl-color-orange-high: #5C5A12;
+  --sl-color-red-low: #FDEEF6; --sl-color-red: #C9568F; --sl-color-red-high: #8A2A5A;
+  --sl-font: "Be Vietnam Pro", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: var(--sl-font);
+  --font-round: var(--sl-font);
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-hand: "Mali", "ZCOOL KuaiLe", "PingFang SC", "Comic Sans MS", cursive;
+  --sl-nav-height: 4.25rem;
+}
+:lang(vi) { --sl-line-height: 1.72; }
+:lang(zh-CN) { --sl-line-height: 1.8; }
+::selection { background: #CFECF3; color: #1B1E29; }
+body { background: var(--sl-color-bg); }
+
+/* Header bar */
+header.header { border-bottom: 1px solid var(--sl-color-hairline); background: var(--sl-color-bg-nav); }
+
+/* Guide pages: calm reading column, our link style, rounded tables and asides */
+.sl-markdown-content a:not(.not-content *) { color: #1D1A26; text-decoration-color: #9DD5E6; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.sl-markdown-content a:not(.not-content *):hover { text-decoration-color: #1D1A26; }
+.sl-markdown-content h2 { font-weight: 650; letter-spacing: -.02em; padding-top: .5rem; }
+.sl-markdown-content :is(h2, h3) { scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+:lang(zh-CN) .sl-markdown-content :is(h1, h2, h3) { letter-spacing: .01em; }
+.sl-markdown-content table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--sl-color-hairline); border-radius: 14px; overflow: hidden; }
+.sl-markdown-content :is(th, td) { border: 0; border-bottom: 1px solid var(--sl-color-hairline); padding: .6rem .8rem; }
+.sl-markdown-content tr:last-child td { border-bottom: 0; }
+/* narrow screens: a wide table scrolls inside its own frame instead of widening the page */
+@media (max-width: 50rem) { .sl-markdown-content table { display: block; width: auto; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } .sl-markdown-content :is(th, td) { min-width: 7.5rem; } }
+.sl-markdown-content thead th { background: #EAF6F9; color: #1B1E29; font-weight: 650; }
+.starlight-aside { border-radius: 14px; border-inline-start-width: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-asides-border) 40%, transparent); }
+.sidebar-content a[aria-current="page"] { border-radius: 10px; }
+.sidebar-content { --sl-sidebar-item-padding-inline: .6rem; }
+.right-sidebar-panel h2 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+
+/* Our own pages (home, roadmap, tools, about, ask) run edge to edge; their sections bring their own width */
+html:not([data-has-sidebar]) main .content-panel { padding: 0; border: 0; }
+html:not([data-has-sidebar]) main .sl-container { max-width: none; }
+html:not([data-has-sidebar]) main .sl-container > * + * { margin-top: 0; }
+html:not([data-has-sidebar]) main { padding-bottom: 0; }
+
+/* the .pf wrapper keeps the single-page site's look */
+.pf { font-size: 16px; background: transparent; }
+.pf :is(h1, h2, h3, h4) { color: var(--fg); }
+.pf a { color: inherit; }
+
+/* ---------- Korean and Japanese ---------- */
+:root:lang(ko) { --sl-font: "Be Vietnam Pro", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; --sl-line-height: 1.75; }
+:root:lang(ja) { --sl-font: "Be Vietnam Pro", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif; --sl-line-height: 1.8; }
+:lang(ko) :is(h1, h2, h3, h4, p, li) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(ja) :is(h1, h2, h3, h4) { line-break: strict; word-break: normal; }
+html:lang(ko) .pf, html:lang(ja) .pf { line-height: 1.78; }
+html:lang(ko) .pf .hero h1, html:lang(ja) .pf .hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.5rem); line-height: 1.28; letter-spacing: -.01em; }
+html:lang(ko) .pf :is(h1, h2, h3), html:lang(ja) .pf :is(h1, h2, h3) { font-family: var(--font-sans); letter-spacing: -.01em; line-height: 1.3; }
+html:lang(ko) .pf :is(.em, .hl), html:lang(ja) .pf :is(.em, .hl) { font-family: var(--font-sans); font-style: normal; font-weight: 700; letter-spacing: 0; }
+
+/* ---------- Buttons: lift, press, a soft light sweep, arrows that nudge ---------- */
+.pf .btn { position: relative; overflow: hidden; isolation: isolate; transition: transform .3s var(--spring), box-shadow .3s, background-color .2s; }
+.pf .btn::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -70%; width: 55%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.24), transparent); transform: skewX(-18deg); transition: left .7s ease; pointer-events: none; }
+.pf .btn:hover::after { left: 130%; }
+.pf .btn:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
+.pf .btn-ghost:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px #9DD5E6, 0 12px 24px -16px rgba(35,80,100,.45); }
+.pf .btn-ghost::after { background: linear-gradient(100deg, transparent, rgba(207,236,243,.55), transparent); }
+.pf .chip { transition: transform .25s var(--spring), box-shadow .2s, background-color .2s, color .2s; }
+.pf .chip:hover { transform: translateY(-2px); }
+.pf .chip[aria-pressed="true"] { animation: pf-pop .35s var(--spring); }
+@keyframes pf-pop { 40% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .pf .btn, .pf .btn::after, .pf .chip { transition: none; animation: none; } }
+
+/* ---------- Search ---------- */
+site-search button[data-open-modal] {
+  border: 0 !important; border-radius: 999px !important; background: #FFFFFF !important; min-height: 40px; padding-inline: 14px 8px !important;
+  box-shadow: inset 0 0 0 1px #E1EBED; color: #5D6870 !important; transition: box-shadow .2s, background .2s; max-width: 22rem; width: 100%;
+}
+site-search button[data-open-modal]:hover { box-shadow: inset 0 0 0 1px #9DD5E6, 0 8px 20px -14px rgba(35,80,100,.4); color: #1B1E29 !important; }
+site-search button[data-open-modal] > span { white-space: nowrap; }
+/* mid widths: the nav needs the room, so the search button keeps only its icon and shortcut */
+@media (min-width: 50rem) and (max-width: 74rem) { site-search button[data-open-modal] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+site-search button[data-open-modal] kbd { border-radius: 8px !important; background: #F3F8F8 !important; border: 0 !important; box-shadow: inset 0 0 0 1px #E1EBED; color: #5D6870; }
+site-search dialog { border: 0 !important; border-radius: 26px !important; box-shadow: 0 40px 90px -40px rgba(35,80,100,.6), 0 0 0 1px rgba(27,30,41,.06) !important; background: #FCFDFD !important; overflow: hidden; }
+site-search dialog::backdrop { background: rgba(27,30,41,.28) !important; backdrop-filter: blur(4px); }
+site-search dialog[open] { animation: pf-dlg .32s var(--spring); }
+@keyframes pf-dlg { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+site-search .dialog-frame { padding: 22px !important; }
+site-search {
+  --pagefind-ui-primary: #1B1E29; --pagefind-ui-text: #2A303A; --pagefind-ui-background: #FFFFFF; --pagefind-ui-border: #E1EBED;
+  --pagefind-ui-tag: #EAF6F9; --pagefind-ui-border-width: 1px; --pagefind-ui-border-radius: 16px; --pagefind-ui-font: var(--sl-font);
+}
+site-search .pagefind-ui__search-input { border-radius: 18px !important; background: #FFFFFF !important; box-shadow: inset 0 0 0 1.5px #CFECF3; font-weight: 500 !important; }
+site-search .pagefind-ui__search-input:focus { outline: none !important; box-shadow: inset 0 0 0 2px #9DD5E6, 0 0 0 5px rgba(207,236,243,.6) !important; }
+site-search .pagefind-ui__form::before { background-color: #3F8AA3 !important; }
+site-search .pagefind-ui__result { border: 0 !important; margin-top: 10px; padding: 14px 16px !important; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 1px #E1EBED; transition: box-shadow .2s, transform .25s var(--spring); }
+site-search .pagefind-ui__result:hover { box-shadow: 0 0 0 1px #9DD5E6, 0 14px 30px -22px rgba(35,80,100,.5); transform: translateY(-1px); }
+site-search .pagefind-ui__result-link { color: #1B1E29 !important; font-weight: 650 !important; }
+site-search .pagefind-ui__result-excerpt mark, site-search mark { background: #FBD3E7 !important; color: #1B1E29 !important; border-radius: 4px; padding: 0 2px; }
+site-search .pagefind-ui__result-nested { border-radius: 12px; }
+site-search .pagefind-ui__message { color: #5D6870 !important; font-weight: 500; padding: 6px 4px !important; }
+site-search .pagefind-ui__button { border-radius: 999px !important; border: 0 !important; background: #1D1A26 !important; color: #FFFFFF !important; }
+.pf-search-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 4px 2px; color: #5D6870; font-size: .86rem; }
+.pf-search-tips button { border: 0; border-radius: 999px; padding: 6px 12px; background: #EAF6F9; color: #1B1E29; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, transform .2s var(--spring); }
+.pf-search-tips button:hover { background: #CFECF3; transform: translateY(-1px); }
+
+/* ---------- Guide pages ---------- */
+.sl-markdown-content :is(h2) { position: relative; padding-top: 1.2rem; }
+.sl-markdown-content h2::before { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #9DD5E6, #A0E4B2); }
+.sl-markdown-content ul > li::marker { color: #5EAAC4; }
+.sl-markdown-content ol > li::marker { color: #3F8AA3; font-weight: 700; }
+.sl-markdown-content blockquote { border-inline-start: 0; padding: 14px 18px; border-radius: 16px; background: #EAF6F9; }
+.sl-markdown-content hr { border: 0; height: 1px; background: #E1EBED; margin-block: 2rem; }
+.sl-markdown-content em { color: #5D6870; }
+/* "not available in your language yet" */
+.sl-container > aside:has(svg), main [data-pagefind-ignore] aside { border: 0 !important; }
+main aside.starlight-aside--caution, main aside.starlight-aside--note, main aside.starlight-aside--tip { padding: 14px 18px; }
+/* previous / next */
+.pagination-links a { border: 0 !important; border-radius: 18px !important; background: #FFFFFF; box-shadow: 0 0 0 1px #E1EBED, 0 14px 30px -24px rgba(35,80,100,.5) !important; transition: transform .3s var(--spring), box-shadow .2s !important; color: #1B1E29 !important; }
+.pagination-links a:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #9DD5E6, 0 20px 36px -24px rgba(35,80,100,.55) !important; }
+.pagination-links a span { color: #5D6870 !important; }
+.pagination-links .link-title { font-size: 1.1rem !important; font-weight: 650; color: #1B1E29 !important; }
+/* sidebar */
+.sidebar-content summary { border-radius: 12px; }
+.sidebar-content .group-label .large { font-weight: 700 !important; font-size: .95rem !important; color: #1B1E29 !important; }
+.sidebar-content a { border-radius: 10px; transition: background-color .18s, color .18s, transform .2s var(--spring); }
+.sidebar-content a:not([aria-current="page"]):hover { background: #EAF6F9; transform: translateX(2px); }
+.sidebar-content a[aria-current="page"] { background: #1D1A26 !important; color: #FFFFFF !important; }
+/* on this page */
+starlight-toc nav h2, .right-sidebar-panel h2 { color: #5D6870 !important; }
+starlight-toc a { border-radius: 8px; transition: color .15s, background .15s; }
+starlight-toc a[aria-current="true"] { color: #1B1E29 !important; font-weight: 650; background: #EAF6F9; }
+
+/* ---------- Page-to-page transitions ----------
+   Works in every browser (no view-transition API): the header script fades the page body out before it follows
+   a link inside the site, the next page fades in, and the dark pill in the guide sidebar and the pill in the top
+   nav slide from where they were to the new item (a "ghost" pill drawn by the script). The classes come from the
+   small inline script in <head> (astro.config.ts) so the new page is already set up before its first paint. */
+html.pf-leave main, html.pf-leave .right-sidebar-panel { opacity: 0; transition: opacity .13s ease-in; }
+html.pf-leave.pf-leave-sb #starlight__sidebar { opacity: 0; transition: opacity .13s ease-in; }
+html.pf-enter main, html.pf-enter .right-sidebar-panel { animation: pf-page-in .32s cubic-bezier(.22, .8, .22, 1) both; }
+html.pf-enter.pf-enter-sb #starlight__sidebar { animation: pf-page-in .32s cubic-bezier(.22, .8, .22, 1) both; }
+@keyframes pf-page-in { from { opacity: 0; } }
+/* while a ghost pill is sliding in, the real current item waits without its own pill */
+/* the ghost sits at z-index -1 inside its own isolated layer: above the panel's background, under every label */
+.sidebar-content, .pfh-nav { position: relative; isolation: isolate; }
+html.pf-sb-hold .sidebar-content a[aria-current="page"] { background: transparent !important; color: #1B1E29 !important; }
+html.pf-nav-hold .pfh-nav > a[aria-current="page"], html.pf-nav-hold .pfh-dd-btn[data-current] { background: transparent !important; box-shadow: none !important; }
+/* the sidebar ghost is light so labels it passes stay readable; when it lands, the real dark pill fills in */
+.pf-ghost { position: absolute; z-index: -1; pointer-events: none; border-radius: 10px; background: #CFECF3; }
+.pf-ghost.nav { border-radius: 999px; background: #EAF6F9; box-shadow: inset 0 0 0 1px rgba(157, 213, 230, .55); }
+@media (prefers-reduced-motion: reduce) {
+  html.pf-enter main, html.pf-enter .right-sidebar-panel, html.pf-enter.pf-enter-sb #starlight__sidebar { animation: none; }
+}
+
+/* Home page: the road the language tiles sit on (drawn behind the 3D canvas; see src/data/lang-path.ts) */
+.pf .lang-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.pf .stage.ready .lang-road { opacity: 1; }
+.pf .lang-road path { fill: none; stroke-linecap: round; }
+.pf .lang-road .edge { stroke: #D3E8EE; stroke-width: 30; opacity: .8; }
+.pf .lang-road .band { stroke: #FFFFFF; stroke-width: 24; }
+.pf .lang-road .dash { stroke: #9DD5E6; stroke-width: 4.5; stroke-dasharray: 16 22; animation: lang-road 2.6s linear infinite; }
+@keyframes lang-road { to { stroke-dashoffset: -38; } }
+html.still .pf .lang-road .dash { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pf .lang-road .dash { animation: none; } }

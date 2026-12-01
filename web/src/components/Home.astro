@@ -1,0 +1,179 @@
+---
+// Home page below the first screen: the problem in one screen, the roadmap at a glance, guide topics,
+// tools, asking a mentor with Co&Learn's three directions, and why the information can be trusted.
+import BLOCKS from "../data/blocks.json";
+import { STAGES } from "../i18n/locales";
+import { CATEGORIES } from "../data/catalog";
+import { TOOLS } from "../i18n/locales";
+import { t, href, fill, langOf } from "../i18n";
+
+const lang = langOf(Astro.locals);
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+const SOURCES = ["EducationUSA", "College Board", "Common App", "Study in the States", "travel.state.gov", "ETS · TOEFL", "IELTS"];
+const tools = TOOLS.filter(x => x.ready);
+---
+
+<div class="pf not-content home">
+  <section class="band tint" aria-labelledby="gap-title">
+    <div class="wrap">
+      <Fragment set:html={fill(BLOCKS.gapHead, lang)} />
+      <Fragment set:html={fill(BLOCKS.gapItems, lang)} />
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-rm">
+    <div class="wrap">
+      <div class="h-head">
+        <h2 id="h-rm">{t(lang, "home.rmTitle")}</h2>
+        <p class="lead">{t(lang, "home.rmLead")}</p>
+      </div>
+      <ol class="h-stages">
+        {STAGES.map((s, i) => (
+          <li><a href={href(lang, `roadmap/#${s.id}`)}><span class="n">{i + 1}</span><b>{s[lang].title}</b><small>{s[lang].when}</small></a></li>
+        ))}
+      </ol>
+      <a class="btn btn-primary h-more" href={href(lang, "roadmap/")}><span>{t(lang, "home.rmAll")}</span><Fragment set:html={arrow} /></a>
+    </div>
+  </section>
+
+  <section class="band band-mint" aria-labelledby="h-g">
+    <div class="wrap">
+      <div class="h-head">
+        <h2 id="h-g">{t(lang, "home.gTitle")}</h2>
+        <p class="lead">{t(lang, "home.gLead")}</p>
+      </div>
+      <div class="h-cats">
+        {CATEGORIES.map(c => (
+          <div class="h-cat">
+            <h3>{c.label[lang]}</h3>
+            <ul>{c.guides.map(g => <li><a href={href(lang, `guides/us/${g.slug}/`)}>{g.title[lang]}<Fragment set:html={arrow} /></a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-t">
+    <div class="wrap">
+      <div class="h-head">
+        <h2 id="h-t">{t(lang, "home.tTitle")}</h2>
+        <p class="lead">{t(lang, "home.tLead")}</p>
+      </div>
+      <div class="h-tools">
+        {tools.map(x => (
+          <a class="h-tool" href={href(lang, `tools/${x.slug}/`)}><h3>{x.title[lang]}</h3><p>{x.desc[lang]}</p><span class="go">{t(lang, "tools.open")}<Fragment set:html={arrow} /></span></a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-cream" aria-labelledby="h-a">
+    <div class="wrap h-ask">
+      <div class="h-ask-card">
+        <h2 id="h-a">{t(lang, "home.aTitle")}</h2>
+        <p class="lead">{t(lang, "home.aLead")}</p>
+        <a class="btn btn-primary" href={href(lang, "ask/")}><span>{t(lang, "n.ask")}</span><Fragment set:html={arrow} /></a>
+      </div>
+      <div class="h-co">
+        <h3>{t(lang, "home.coTitle")}</h3>
+        <ul>
+          {[1, 2, 3].map(n => <li><b>{t(lang, `co.${n}t`)}</b><span>{t(lang, `co.${n}b`)}</span></li>)}
+        </ul>
+        <p class="h-co-note">{t(lang, "home.coNote")}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-tr">
+    <div class="wrap h-trust">
+      <div>
+        <h2 id="h-tr">{t(lang, "home.trTitle")}</h2>
+        <p class="lead">{t(lang, "home.trLead")}</p>
+      </div>
+      <div>
+        <ul class="h-src">{SOURCES.map(s => <li translate="no">{s}</li>)}</ul>
+        <p class="h-team">{t(lang, "home.trTeam")} <a href={href(lang, "about/")}>{t(lang, "home.trMore")}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pre-bar" id="pre-bar" hidden>
+    <p>{t(lang, "bar.text")}</p>
+    <a class="btn btn-primary btn-sm" href={href(lang, "tools/check-yourself/#pre")}>{t(lang, "bar.go")}</a>
+    <button type="button" class="pre-bar-x" aria-label={t(lang, "bar.close")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<script>
+  // A quiet invitation to the starting quiz instead of a pop-up: shown until the visitor takes it or closes it.
+  const bar = document.getElementById("pre-bar");
+  let seen = null;
+  try { seen = localStorage.getItem("pf-quiz-pre"); } catch {}
+  if (bar && !seen) {
+    setTimeout(() => { bar.hidden = false; }, 1200);
+    bar.querySelector(".pre-bar-x")?.addEventListener("click", () => {
+      bar.hidden = true;
+      try { localStorage.setItem("pf-quiz-pre", JSON.stringify({ s: "skip" })); } catch {}
+    });
+  }
+</script>
+
+<style>
+  .h-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; margin-bottom: 36px; }
+  .h-head h2 { margin: 0; }
+  @media (max-width: 960px) { .h-head { grid-template-columns: minmax(0, 1fr); } }
+  .h-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: s; }
+  .h-stages a { display: grid; gap: 4px; height: 100%; padding: 16px 18px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--clay); text-decoration: none; color: var(--fg); transition: transform .25s var(--spring); }
+  .h-stages a:hover { transform: translateY(-3px); }
+  .h-stages .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .h-stages li:nth-child(4n+2) .n { background: var(--mint); }
+  .h-stages li:nth-child(4n+3) .n { background: var(--cream); }
+  .h-stages li:nth-child(4n) .n { background: var(--pink-soft); }
+  .h-stages b { font-weight: 650; line-height: 1.3; }
+  .h-stages small { color: var(--muted); font-size: .84rem; }
+  .h-more { margin-top: 28px; }
+  @media (max-width: 960px) { .h-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .h-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .h-cat { padding: 22px 24px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); }
+  .h-cat h3 { margin: 0 0 10px; font-size: 1.08rem; }
+  .h-cat ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .h-cat a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--fg); font-weight: 500; }
+  .h-cat li:first-child a { border-top: 0; }
+  .h-cat a :global(svg) { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); transition: transform .2s; }
+  .h-cat a:hover :global(svg) { transform: translateX(3px); color: var(--fg); }
+  @media (max-width: 960px) { .h-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .h-cats, .h-stages { grid-template-columns: minmax(0, 1fr); } }
+  .h-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .h-tool { display: grid; align-content: start; gap: 8px; padding: 24px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); text-decoration: none; color: var(--fg); transition: transform .25s var(--spring); }
+  .h-tool:hover { transform: translateY(-3px); }
+  .h-tool h3 { margin: 0; font-size: 1.15rem; }
+  .h-tool p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .h-tool .go { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 650; font-size: .92rem; }
+  .h-tool .go :global(svg) { width: 16px; height: 16px; }
+  @media (max-width: 900px) { .h-tools { grid-template-columns: minmax(0, 1fr); } }
+  .h-ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .h-ask-card { display: grid; align-content: start; gap: 16px; padding: clamp(26px, 4vw, 40px); border-radius: 28px; background: var(--surface); box-shadow: var(--clay); }
+  .h-ask-card h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+  .h-ask-card .btn { justify-self: start; }
+  .h-co { padding: clamp(22px, 3vw, 32px) 0; }
+  .h-co h3 { margin: 0 0 14px; font-size: 1.2rem; }
+  .h-co ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .h-co li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+  .h-co li span { color: var(--muted); font-size: .93rem; }
+  .h-co-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 900px) { .h-ask { grid-template-columns: minmax(0, 1fr); } }
+  .h-trust { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: center; }
+  .h-trust h2 { margin: 0 0 12px; }
+  .h-src { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .h-src li { padding: 8px 14px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; font-size: .9rem; }
+  .h-team { margin: 18px 0 0; color: var(--muted); }
+  .h-team a { color: var(--fg); font-weight: 650; text-underline-offset: 3px; }
+  @media (max-width: 900px) { .h-trust { grid-template-columns: minmax(0, 1fr); } }
+  .pre-bar { position: fixed; z-index: 40; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: min(640px, calc(100% - 32px)); padding: 12px 12px 12px 20px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -20px rgba(35,80,100,.45); }
+  .pre-bar[hidden] { display: none; }
+  .pre-bar p { margin: 0; flex: 1; font-size: .94rem; font-weight: 500; }
+  .pre-bar-x { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; flex-shrink: 0; }
+  .pre-bar-x:hover { background: var(--surface-2); color: var(--fg); }
+  .pre-bar-x svg { width: 18px; height: 18px; }
+  @media (max-width: 520px) { .pre-bar { flex-wrap: wrap; } .pre-bar p { flex-basis: calc(100% - 50px); } }
+</style>
