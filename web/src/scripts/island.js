@@ -1,6 +1,5 @@
 // 3D study island on the home page (moved from the single-page site). Tapping a letter tile opens the site in that language.
 import * as THREE from "three";
-import { LANG_PATH } from "../data/lang-path";
 // ---------- 3D study island (three.js) ----------
 (function(){
 const stage = document.getElementById("stage3d");
@@ -266,10 +265,21 @@ for (let i = 0; i < 6; i++){
   mesh(new THREE.SphereGeometry(0.16, 20, 12).scale(0.55, 1.6, 0.25), i % 2 ? leafMat : leafMat2, l, [0, 0.24, 0]);
 }
 
-// language tiles: click to switch the site language. They don't turn with the island: they sit evenly along the
-// language path (src/data/lang-path.ts), in a plane facing the camera, so they always read as one tidy row.
+// language tiles: click to switch the site language. The five sit evenly spaced on a circular orbit around the island
+// (no first or last) and the ring turns slowly, so each language takes its turn at the front. The ring stops while the
+// mouse is over the scene, so a tile is easy to click, and it starts with the page's own language in front.
 const tiles = [];
-const halo = new THREE.Group(); scene.add(halo);
+const ORBIT_R = 2.3, ORBIT_Y = 1.55, STEP = Math.PI * 2 / 5;
+let orbit = 0, orbitSpeed = 0;
+const canHover = matchMedia("(hover: hover)").matches;
+// phones: bigger tiles, so each one is an easy tap target
+const TILE_SCALE = small ? 1.3 : 1;
+{
+  const pts = [];
+  for (let i = 0; i <= 128; i++){ const a = i / 128 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * ORBIT_R, ORBIT_Y, Math.sin(a) * ORBIT_R)); }
+  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color:"#8CCBDD", dashSize:0.12, gapSize:0.1, transparent:true, opacity:0.75}));
+  ring.computeLineDistances(); island.add(ring);
+}
 const TILE_DEF = [
   {lang:"en", ch:"A", font:"800 150px 'Baloo 2', sans-serif", token:"--lav", fb:"#A6DAE7"},
   {lang:"zh", ch:"文", font:"500 128px 'ZCOOL KuaiLe', 'PingFang SC', sans-serif", token:"--mint", fb:"#A8E0C9"},
@@ -279,14 +289,13 @@ const TILE_DEF = [
 ];
 const tileTextures = [];
 TILE_DEF.forEach((d, i) => {
-  const g = new THREE.Group(); halo.add(g);
+  const g = new THREE.Group(); island.add(g);
   const body = mesh(rbox(0.66, 0.66, 0.2, 0.1, 5), mat(d.token, d.fb, {roughness:0.42}), g); body.castShadow = false;
   const tex = letterTex(d.ch, d.font); tileTextures.push(tex);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({map:tex, transparent:true, toneMapped:false}));
   face.position.z = 0.101; g.add(face);
   body.userData.tile = g; face.userData.tile = g;
-  // phase steps along the row, so the gentle bob travels across the tiles like a wave
-  g.userData = {lang:d.lang, base:new THREE.Vector3(), phase:i * 0.75, hover:0, active:0};
+  g.userData = {lang:d.lang, base:new THREE.Vector3(), slot:i, phase:i * 1.3, hover:0, active:0};
   tiles.push(g);
 });
 
@@ -325,10 +334,7 @@ function resize(){
   const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
   const dist = R / Math.sin(Math.min(vf, hf) / 2);
   camera.position.copy(TARGET).addScaledVector(CAM_DIR, dist);
-  camera.lookAt(TARGET); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  // put each tile on its point of the language path, at the depth of the island's centre
-  const depth = TARGET.clone().project(camera).z;
-  tiles.forEach((t, i) => { const [x, y] = LANG_PATH[i]; t.userData.base.set(x / 50 - 1, 1 - y / 50, depth).unproject(camera); });
+  camera.lookAt(TARGET); camera.updateProjectionMatrix();
   requestRender();
 }
 
@@ -365,6 +371,8 @@ window.addEventListener("pointerup", e => {
   requestRender();
 });
 function markActive(){ const l = (document.documentElement.lang || "en").slice(0, 2); tiles.forEach(t => { t.userData.activeTarget = t.userData.lang === l ? 1 : 0; }); requestRender(); }
+// the front of the ring, in the island's own frame: the camera's direction, undoing the island's resting turn of -0.18
+orbit = Math.atan2(CAM_DIR.z, CAM_DIR.x) - 0.18 - Math.max(0, TILE_DEF.findIndex(d => d.lang === (document.documentElement.lang || "en").slice(0, 2))) * STEP;
 window.addEventListener("pf:lang", markActive);
 
 
@@ -400,14 +408,19 @@ function frame(now){
   cap.rotation.y = clock * 0.35; cap.rotation.z = Math.sin(clock * 1.1) * 0.05;
   leaves.rotation.z = Math.sin(clock * 1.4) * 0.04;
 
+  // the ring eases to a stop while the mouse is over the scene and eases back into its slow turn afterwards
+  orbitSpeed += ((animate && !hoverTile && !(pointerIn && canHover) ? 0.13 : 0) - orbitSpeed) * 0.06;
+  orbit -= orbitSpeed * dt;
   tiles.forEach(t => {
     const u = t.userData;
     u.hover += ((t === hoverTile ? 1 : 0) - u.hover) * 0.15;
     u.active += ((u.activeTarget || 0) - u.active) * 0.12;
-    t.position.copy(u.base); t.position.y += Math.sin(clock * 1.1 + u.phase) * 0.12;
+    const a = orbit + u.slot * STEP;
+    u.base.set(Math.cos(a) * ORBIT_R, ORBIT_Y, Math.sin(a) * ORBIT_R);
+    t.position.copy(u.base); t.position.y += Math.sin(clock * 1.1 + u.phase) * 0.08;
     t.updateMatrixWorld(); t.lookAt(camera.position);
     t.rotateZ(Math.sin(clock * 0.8 + u.phase) * 0.12); t.rotateY(Math.sin(clock * 0.6 + u.phase) * 0.25);
-    t.scale.setScalar(1 + u.hover * 0.14 + u.active * 0.1);
+    t.scale.setScalar((1 + u.hover * 0.14 + u.active * 0.1) * TILE_SCALE);
   });
   sparkles.forEach(s => { const k = 0.7 + Math.sin(clock * 2.2 + s.userData.phase) * 0.35; s.scale.setScalar(k); s.rotation.y = clock + s.userData.phase; });
 

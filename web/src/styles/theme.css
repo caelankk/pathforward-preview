@@ -180,13 +180,3 @@ html.pf-nav-hold .pfh-nav > a[aria-current="page"], html.pf-nav-hold .pfh-dd-btn
   html.pf-enter main, html.pf-enter .right-sidebar-panel, html.pf-enter.pf-enter-sb #starlight__sidebar { animation: none; }
 }
 
-/* Home page: the road the language tiles sit on (drawn behind the 3D canvas; see src/data/lang-path.ts) */
-.pf .lang-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
-.pf .stage.ready .lang-road { opacity: 1; }
-.pf .lang-road path { fill: none; stroke-linecap: round; }
-.pf .lang-road .edge { stroke: #D3E8EE; stroke-width: 30; opacity: .8; }
-.pf .lang-road .band { stroke: #FFFFFF; stroke-width: 24; }
-.pf .lang-road .dash { stroke: #9DD5E6; stroke-width: 4.5; stroke-dasharray: 16 22; animation: lang-road 2.6s linear infinite; }
-@keyframes lang-road { to { stroke-dashoffset: -38; } }
-html.still .pf .lang-road .dash { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .pf .lang-road .dash { animation: none; } }
