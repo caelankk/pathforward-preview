@@ -20,6 +20,8 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: "always",
+  // fetch a page in the background when a link is hovered (or tapped), so the click lands on an already-loaded page
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [
     starlight({
       title: "PathForward",
