@@ -214,7 +214,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       try { sessionStorage.setItem("pf-nav", JSON.stringify({ t: Date.now(), sb: box(sbNow()), nav: box(navNow()) })); } catch {}
       html.classList.add("pf-leave");
       if (!isGuide(url.pathname)) html.classList.add("pf-leave-sb"); // the next page has no guide sidebar
-      setTimeout(() => location.assign(url.href), 130);
+      setTimeout(() => location.assign(url.href), 190);
     });
     // coming back with the Back button can restore this page from memory, still faded: undo that
     addEventListener("pageshow", e => { if (e.persisted) html.classList.remove("pf-leave", "pf-leave-sb", "pf-enter", "pf-sb-hold", "pf-nav-hold"); });
@@ -242,7 +242,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       slide(from.sb, sbNow(), document.querySelector<HTMLElement>(".sidebar-content"), "sb", "pf-sb-hold");
       slide(from.nav, navNow(), document.querySelector<HTMLElement>(".pfh-nav"), "nav", "pf-nav-hold");
     } else html.classList.remove("pf-sb-hold", "pf-nav-hold");
-    if (arriving) setTimeout(() => html.classList.remove("pf-enter", "pf-enter-sb"), 450);
+    if (arriving) setTimeout(() => html.classList.remove("pf-enter", "pf-enter-sb"), 800);
   }
 
   // remember the language being read, so the bare address opens it next time

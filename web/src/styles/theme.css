@@ -163,11 +163,23 @@ starlight-toc a[aria-current="true"] { color: #1B1E29 !important; font-weight: 6
    a link inside the site, the next page fades in, and the dark pill in the guide sidebar and the pill in the top
    nav slide from where they were to the new item (a "ghost" pill drawn by the script). The classes come from the
    small inline script in <head> (astro.config.ts) so the new page is already set up before its first paint. */
-html.pf-leave main, html.pf-leave .right-sidebar-panel { opacity: 0; transition: opacity .13s ease-in; }
-html.pf-leave.pf-leave-sb #starlight__sidebar { opacity: 0; transition: opacity .13s ease-in; }
-html.pf-enter main, html.pf-enter .right-sidebar-panel { animation: pf-page-in .32s cubic-bezier(.22, .8, .22, 1) both; }
-html.pf-enter.pf-enter-sb #starlight__sidebar { animation: pf-page-in .32s cubic-bezier(.22, .8, .22, 1) both; }
+/* leaving: the body fades and lifts away; arriving: it rises into place, section by section.
+   Only blocks without fixed-position children move (the home page's bottom bar must stay put), the rest just fades. */
+html.pf-leave main, html.pf-leave .right-sidebar-panel { opacity: 0; transition: opacity .2s ease-in; }
+html.pf-leave[data-has-sidebar] main .content-panel, html.pf-leave:not([data-has-sidebar]) main .pf > :not(.pre-bar) { transform: translateY(-10px); transition: transform .2s ease-in; }
+html.pf-leave.pf-leave-sb #starlight__sidebar { opacity: 0; transition: opacity .2s ease-in; }
+html.pf-enter main, html.pf-enter .right-sidebar-panel { animation: pf-page-in .5s cubic-bezier(.22, .8, .22, 1) both; }
+html.pf-enter[data-has-sidebar] main .content-panel, html.pf-enter:not([data-has-sidebar]) main .pf > :not(.pre-bar) { animation: pf-rise .6s cubic-bezier(.16, 1, .3, 1) both; }
+html.pf-enter[data-has-sidebar] main .content-panel + .content-panel, html.pf-enter:not([data-has-sidebar]) main .pf > :not(.pre-bar) + :not(.pre-bar) { animation-delay: .07s; }
+html.pf-enter.pf-enter-sb #starlight__sidebar { animation: pf-page-in .5s cubic-bezier(.22, .8, .22, 1) both; }
 @keyframes pf-page-in { from { opacity: 0; } }
+@keyframes pf-rise { from { transform: translateY(18px); } }
+/* a thin colour bar across the top shows the page is on its way: it grows while leaving and finishes on arrival */
+html.pf-leave body::after, html.pf-enter body::after { content: ""; position: fixed; z-index: 1000; top: 0; left: 0; height: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #9DD5E6, #A0E4B2 55%, #F9B2D7); pointer-events: none; }
+html.pf-leave body::after { animation: pf-bar-go .6s cubic-bezier(.22, .8, .22, 1) forwards; }
+html.pf-enter body::after { animation: pf-bar-done .55s ease-out forwards; }
+@keyframes pf-bar-go { from { width: 0; } to { width: 72%; } }
+@keyframes pf-bar-done { 0% { width: 72%; opacity: 1; } 60% { width: 100%; opacity: 1; } 100% { width: 100%; opacity: 0; } }
 /* while a ghost pill is sliding in, the real current item waits without its own pill */
 /* the ghost sits at z-index -1 inside its own isolated layer: above the panel's background, under every label */
 .sidebar-content, .pfh-nav { position: relative; isolation: isolate; }
@@ -177,7 +189,7 @@ html.pf-nav-hold .pfh-nav > a[aria-current="page"], html.pf-nav-hold .pfh-dd-btn
 .pf-ghost { position: absolute; z-index: -1; pointer-events: none; border-radius: 10px; background: #CFECF3; }
 .pf-ghost.nav { border-radius: 999px; background: #EAF6F9; box-shadow: inset 0 0 0 1px rgba(157, 213, 230, .55); }
 @media (prefers-reduced-motion: reduce) {
-  html.pf-enter main, html.pf-enter .right-sidebar-panel, html.pf-enter.pf-enter-sb #starlight__sidebar { animation: none; }
+  html.pf-enter main, html.pf-enter .right-sidebar-panel, html.pf-enter.pf-enter-sb #starlight__sidebar, html.pf-enter main .content-panel, html.pf-enter main .pf > *, html.pf-leave body::after, html.pf-enter body::after { animation: none; }
 }
 
 
