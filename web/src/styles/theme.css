@@ -181,14 +181,8 @@ html.pf-nav-hold .pfh-nav > a[aria-current="page"], html.pf-nav-hold .pfh-dd-btn
 }
 
 
-/* Home page: the globe rising behind the 3D island and the dashed circle the language tiles ride on (src/data/halo.ts) */
+/* Home page: soft glow behind the 3D globe and language ring (src/data/halo.ts) */
 .pf .halo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
 .pf .stage.ready .halo { opacity: 1; }
-.pf .halo-land path { fill: #D5F1DB; }
-.pf .halo-land { animation: halo-drift 70s linear infinite; }
-@keyframes halo-drift { to { transform: translateX(var(--drift)); } }
-.pf .halo-lines * { fill: none; stroke: #C6E3EB; stroke-width: 2.2; }
-.pf .halo-rim { fill: none; stroke: #BFDFE8; stroke-width: 3; }
-.pf .halo-orbit { fill: none; stroke: #9DD5E6; stroke-width: 3.5; stroke-dasharray: 12 16; stroke-linecap: round; transform-box: view-box; animation: spin 52s linear infinite; }
-html.still .pf .halo-land, html.still .pf .halo-orbit { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .pf .halo-land, .pf .halo-orbit { animation: none; } }
+/* the "$0 / ¥0" seal sits on the bottom-left corner of the scene, out of the ring's way */
+.pf .stage .seal { top: auto; bottom: 3%; left: 1%; }

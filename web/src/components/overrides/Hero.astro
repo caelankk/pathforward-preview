@@ -11,15 +11,8 @@ const lang = langOf(Astro.locals);
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
 const hrefs = Object.fromEntries(LANGS.map(l => ["data-href-" + l, href(l)]));
 
-// globe + orbit behind the 3D island (see src/data/halo.ts)
-const H = { cx: HALO.x * 10, cy: HALO.y * 10, R: HALO.globe * 10, r: HALO.orbit * 10 };
-const meridians = [35, 65].map(d => Math.round(H.R * Math.cos(d * Math.PI / 180)));
-const parallels = [-60, -30, 0, 30, 60].map(d => ({ y: Math.round(H.cy - H.R * Math.sin(d * Math.PI / 180)), rx: Math.round(H.R * Math.cos(d * Math.PI / 180)) }));
-// soft land shapes (drawn for a globe of radius 230, scaled to fit), twice side by side so they can drift across the globe and loop
-const LAND = ["M -150 -120 c 40 -36 118 -30 140 8 c 18 32 -8 62 -46 72 c -30 8 -38 52 -70 60 c -32 8 -52 -30 -44 -70 c 6 -30 -4 -50 20 -70 z",
-  "M 40 -150 c 50 -20 130 -10 160 24 c 26 30 4 58 -30 64 c -40 8 -60 -8 -90 6 c -30 14 -60 -10 -56 -44 c 2 -24 -6 -40 16 -50 z",
-  "M 70 10 c 30 -14 76 -4 88 24 c 14 34 -14 74 -40 98 c -22 20 -40 6 -44 -22 c -4 -26 -30 -40 -26 -66 c 2 -18 10 -28 22 -34 z",
-  "M -120 40 c 26 -12 58 0 64 26 c 8 32 -14 70 -36 80 c -22 10 -36 -12 -40 -40 c -4 -28 -8 -56 12 -66 z"];
+// soft glow behind the globe and ring of the 3D island (see src/data/halo.ts)
+const G = { cx: HALO.x * 10, cy: HALO.y * 10, r: (HALO.rx + 8) * 10 };
 ---
 
 <div class="pf not-content">
@@ -38,30 +31,13 @@ const LAND = ["M -150 -120 c 40 -36 118 -30 140 8 c 18 32 -8 62 -46 72 c -30 8 -
         <div class="stage" id="stage3d" role="img" aria-label={t(lang, "scene.aria")} {...hrefs}>
           <div class="stage-fallback" aria-hidden="true"><span></span><span></span><span></span></div>
           <svg class="halo" viewBox="0 0 1000 1000" aria-hidden="true">
-            <defs>
-              <radialGradient id="halo-glow" gradientUnits="userSpaceOnUse" cx={H.cx} cy={H.cy} r={H.r + 140}><stop offset="0" stop-color="#E6F6FA" stop-opacity=".95"/><stop offset=".62" stop-color="#EDF9F1" stop-opacity=".55"/><stop offset="1" stop-color="#F4FBF3" stop-opacity="0"/></radialGradient>
-              <radialGradient id="halo-globe" gradientUnits="userSpaceOnUse" cx={H.cx - H.R * 0.32} cy={H.cy - H.R * 0.36} r={H.R * 1.35}><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E5F5F9"/><stop offset="1" stop-color="#CBE8F0"/></radialGradient>
-              <clipPath id="halo-clip"><circle cx={H.cx} cy={H.cy} r={H.R} /></clipPath>
-            </defs>
-            <circle cx={H.cx} cy={H.cy} r={H.r + 140} fill="url(#halo-glow)" />
-            <circle cx={H.cx} cy={H.cy} r={H.R} fill="url(#halo-globe)" />
-            <g clip-path="url(#halo-clip)">
-              <g class="halo-land" style={`--drift:${-2 * H.R}px`}>
-                {[0, 1].map(k => <g transform={`translate(${H.cx + k * H.R * 2} ${H.cy}) scale(${(H.R / 230).toFixed(3)})`}>{LAND.map(d => <path d={d} />)}</g>)}
-              </g>
-              <g class="halo-lines">
-                <line x1={H.cx} y1={H.cy - H.R} x2={H.cx} y2={H.cy + H.R} />
-                {meridians.map(rx => <ellipse cx={H.cx} cy={H.cy} rx={rx} ry={H.R} />)}
-                {parallels.map(p => <ellipse cx={H.cx} cy={p.y} rx={p.rx} ry={Math.max(6, Math.round(p.rx * 0.16))} />)}
-              </g>
-            </g>
-            <circle class="halo-rim" cx={H.cx} cy={H.cy} r={H.R} />
-            <circle class="halo-orbit" cx={H.cx} cy={H.cy} r={H.r} style={`transform-origin:${H.cx}px ${H.cy}px`} />
+            <defs><radialGradient id="halo-glow" gradientUnits="userSpaceOnUse" cx={G.cx} cy={G.cy} r={G.r}><stop offset="0" stop-color="#E3F4F9" stop-opacity=".95"/><stop offset=".6" stop-color="#EDF9F1" stop-opacity=".5"/><stop offset="1" stop-color="#F4FBF3" stop-opacity="0"/></radialGradient></defs>
+            <circle cx={G.cx} cy={G.cy} r={G.r} fill="url(#halo-glow)" />
           </svg>
           <canvas aria-hidden="true"></canvas>
+          <Fragment set:html={fill(BLOCKS.seal, lang)} />
         </div>
         <p class="stage-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3.6 15a1.6 1.6 0 0 1 2.6-1.8L9 15"/></svg><span>{t(lang, "scene.hint")}</span></p>
-        <Fragment set:html={fill(BLOCKS.seal, lang)} />
         <button class="motion-btn" type="button" aria-pressed="false" aria-label={t(lang, "motion.pause")} title={t(lang, "motion.pause")}>
           <svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
           <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>

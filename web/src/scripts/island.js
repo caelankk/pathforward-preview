@@ -266,19 +266,48 @@ for (let i = 0; i < 6; i++){
   mesh(new THREE.SphereGeometry(0.16, 20, 12).scale(0.55, 1.6, 0.25), i % 2 ? leafMat : leafMat2, l, [0, 0.24, 0]);
 }
 
-// language tiles: click to switch the site language. The five sit evenly spaced on a circle around the globe drawn
-// behind the island (src/data/halo.ts): no first or last. The circle faces the camera and turns slowly like a wheel,
-// tiles staying upright; its lower part passes behind the island. It stops while the mouse is over the scene, so a
-// tile is easy to click, and it starts with the page's own language at the top.
+// language tiles: click to switch the site language. The five sit evenly spaced on a tilted ring around a globe behind
+// the island, like Saturn's rings (src/data/halo.ts): no first or last. The ring turns slowly; its front half passes in
+// front of the globe, its back half runs behind and above it, so no tile is ever out of sight. It stops while the mouse
+// is over the scene, so a tile is easy to click, and it starts with the page's own language at the front.
 const tiles = [];
 const STEP = Math.PI * 2 / 5;
 let spin = Math.PI / 2, spinSpeed = 0;
-const wheel = {c:new THREE.Vector3(), r:1, right:new THREE.Vector3(), up:new THREE.Vector3()};
+const ring = {c:new THREE.Vector3(), r:1, u:new THREE.Vector3(), w:new THREE.Vector3()};
 const canHover = matchMedia("(hover: hover)").matches;
-// the circle sits a little behind the island's centre, so the island hides its lower part; tiles there are slightly
-// farther away, so they are drawn a bit bigger. Phones get bigger tiles still, for easy tapping.
-const TILE_SCALE = small ? 1.4 : 1.12;
+// phones get bigger tiles, for easy tapping
+const TILE_SCALE = small ? 1.3 : 1.08;
 const halo = new THREE.Group(); scene.add(halo);
+
+// the globe: soft land and latitude/longitude lines on a sphere that turns slowly on a tilted axis. It is a backdrop
+// (drawn without depth writes), so it never covers a tile; the cap and books still stand in front of it.
+const globeTex = canvasTex(1024, 512, (x, w, h) => {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#EEF9FC"); g.addColorStop(1, "#D8EEF5");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  // land: clusters of round blobs, also drawn one width to each side so shapes wrap around the seam
+  const LAND = [[150, 170, [[0,0,70],[60,-20,55],[-50,30,50],[30,60,45],[100,30,40]]], [470, 150, [[0,0,80],[80,10,65],[150,-10,55],[40,70,50],[-50,-20,45]]],
+    [560, 330, [[0,0,55],[30,60,45],[-20,90,35]]], [820, 210, [[0,0,60],[60,40,50],[-40,50,40]]], [300, 380, [[0,0,45],[50,20,35]]]];
+  x.fillStyle = "#CDEFD6";
+  for (const off of [-w, 0, w]) for (const [cx, cy, blobs] of LAND) for (const [dx, dy, r] of blobs){ x.beginPath(); x.arc(cx + dx + off, cy + dy, r, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = "#BFDDE7"; x.lineWidth = 3;
+  for (let i = 0; i <= 12; i++){ const px = i * w / 12; x.beginPath(); x.moveTo(px, 0); x.lineTo(px, h); x.stroke(); }
+  for (let j = 1; j < 6; j++){ const py = j * h / 6; x.beginPath(); x.moveTo(0, py); x.lineTo(w, py); x.stroke(); }
+});
+const globePivot = new THREE.Group(); globePivot.rotation.z = 0.38; halo.add(globePivot);
+const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({map:globeTex, emissive:"#FFFFFF", emissiveMap:globeTex, emissiveIntensity:0.32, roughness:0.85, transparent:true, opacity:0.97, depthWrite:false}));
+globe.renderOrder = -1; globePivot.add(globe);
+// the dashed ring, in two halves: the back half is drawn before the globe (so the globe covers it), the front half after
+const ringMat = () => new THREE.LineDashedMaterial({color:"#86C6DA", dashSize:0.1, gapSize:0.085, transparent:true, opacity:0.9});
+const backArc = new THREE.Line(new THREE.BufferGeometry(), ringMat()); backArc.renderOrder = -2; halo.add(backArc);
+const frontArc = new THREE.Line(new THREE.BufferGeometry(), ringMat()); frontArc.renderOrder = 1; halo.add(frontArc);
+function ringPoint(a, out){ return out.copy(ring.c).addScaledVector(ring.u, Math.cos(a) * ring.r).addScaledVector(ring.w, Math.sin(a) * ring.r); }
+function buildArcs(){
+  const arc = (line, a0, a1) => {
+    const pts = []; for (let i = 0; i <= 72; i++) pts.push(ringPoint(a0 + (a1 - a0) * i / 72, new THREE.Vector3()));
+    line.geometry.dispose(); line.geometry = new THREE.BufferGeometry().setFromPoints(pts); line.computeLineDistances();
+  };
+  arc(frontArc, 0, Math.PI); arc(backArc, Math.PI, Math.PI * 2);   // sin(a) > 0 is the half towards the camera
+}
 const TILE_DEF = [
   {lang:"en", ch:"A", font:"800 150px 'Baloo 2', sans-serif", token:"--lav", fb:"#A6DAE7"},
   {lang:"zh", ch:"文", font:"500 128px 'ZCOOL KuaiLe', 'PingFang SC', sans-serif", token:"--mint", fb:"#A8E0C9"},
@@ -334,11 +363,20 @@ function resize(){
   const dist = R / Math.sin(Math.min(vf, hf) / 2);
   camera.position.copy(TARGET).addScaledVector(CAM_DIR, dist);
   camera.lookAt(TARGET); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  // the tile circle: centre and radius from HALO (percent of the stage), in a plane facing the camera behind the island
+  // globe and ring from HALO (percent of the stage), centred a little behind the island so the cap and books stand in front
   const depth = TARGET.clone().addScaledVector(CAM_DIR, -1.6).project(camera).z;
-  wheel.c.set(HALO.x / 50 - 1, 1 - HALO.y / 50, depth).unproject(camera);
-  wheel.r = new THREE.Vector3((HALO.x + HALO.orbit) / 50 - 1, 1 - HALO.y / 50, depth).unproject(camera).distanceTo(wheel.c);
-  wheel.right.setFromMatrixColumn(camera.matrixWorld, 0); wheel.up.setFromMatrixColumn(camera.matrixWorld, 1);
+  const at = (x, y) => new THREE.Vector3(x / 50 - 1, 1 - y / 50, depth).unproject(camera);
+  // phones: the bigger tiles need a little more room above the ring, so it sits 3% lower
+  const cy = HALO.y + (small ? 3 : 0);
+  ring.c.copy(at(HALO.x, cy));
+  const unit = at(HALO.x + 10, cy).distanceTo(ring.c) / 10;   // world units per percent of the stage at that depth
+  ring.r = HALO.rx * unit;
+  // tilt the ring towards the camera just enough that its on-screen height is HALO.ry
+  const tilt = Math.asin(Math.min(0.95, HALO.ry / HALO.rx));
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), toCam = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2);
+  ring.u.copy(right); ring.w.copy(toCam).multiplyScalar(Math.cos(tilt)).addScaledVector(up, -Math.sin(tilt));
+  globePivot.position.copy(ring.c); globePivot.scale.setScalar(HALO.globe * unit);
+  buildArcs();
   requestRender();
 }
 
@@ -415,13 +453,14 @@ function frame(now){
   // the ring eases to a stop while the mouse is over the scene and eases back into its slow turn afterwards
   spinSpeed += ((animate && !hoverTile && !(pointerIn && canHover) ? 0.12 : 0) - spinSpeed) * 0.06;
   spin -= spinSpeed * dt;
+  if (animate) globe.rotation.y += dt * 0.08;
   tiles.forEach(t => {
     const u = t.userData;
     u.hover += ((t === hoverTile ? 1 : 0) - u.hover) * 0.15;
     u.active += ((u.activeTarget || 0) - u.active) * 0.12;
     const a = spin + u.slot * STEP;
-    u.base.copy(wheel.c).addScaledVector(wheel.right, Math.cos(a) * wheel.r).addScaledVector(wheel.up, Math.sin(a) * wheel.r);
-    t.position.copy(u.base); t.position.addScaledVector(wheel.up, Math.sin(clock * 1.1 + u.phase) * 0.05);
+    ringPoint(a, u.base);
+    t.position.copy(u.base); t.position.y += Math.sin(clock * 1.1 + u.phase) * 0.04;
     t.updateMatrixWorld(); t.lookAt(camera.position);
     t.rotateZ(Math.sin(clock * 0.8 + u.phase) * 0.12); t.rotateY(Math.sin(clock * 0.6 + u.phase) * 0.25);
     t.scale.setScalar((1 + u.hover * 0.14 + u.active * 0.1) * TILE_SCALE);
