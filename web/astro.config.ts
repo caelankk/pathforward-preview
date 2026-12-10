@@ -25,7 +25,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "PathForward",
-      description: "Free, reliable study-abroad guidance for students in China and Vietnam, run by students.",
+      description: "Free, reliable guidance on studying in the U.S. for students around the world, starting with China and Vietnam. Run by students.",
       defaultLocale: "en",
       locales: {
         en: { label: "English", lang: "en" },

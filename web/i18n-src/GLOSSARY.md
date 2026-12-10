@@ -1,6 +1,6 @@
 # PathForward translation guide
 
-Audience: high school students (14–18) in China, Vietnam, Korea and Japan who want to study at a U.S. college, and their parents. PathForward is a free, student-run nonprofit. Tone: clear, warm, plain, accurate. Never add facts, promises or advice that the English does not contain, and never drop any. Translate the meaning naturally, not word by word.
+Audience: high school students (14–18) around the world, starting with China and Vietnam, who want to study at a U.S. college, and their parents. PathForward is a free, student-run nonprofit. Tone: clear, warm, plain, accurate. Never add facts, promises or advice that the English does not contain, and never drop any. Translate the meaning naturally, not word by word.
 
 ## Rules for every language
 
@@ -54,6 +54,7 @@ Audience: high school students (14–18) in China, Vietnam, Korea and Japan who 
 | english-tests | English tests compared | 英语考试对比 | So sánh các bài thi tiếng Anh | 영어 시험 비교 | 英語試験の比較 |
 | summer-programs | Summer programs | 暑期项目 | Chương trình hè | 여름 프로그램 | サマープログラム |
 | application-process | The U.S. college application process | 美国大学申请流程 | Quy trình nộp hồ sơ đại học Mỹ | 미국 대학 지원 절차 | アメリカの大学出願の流れ |
+| applying-from-abroad | Applying from your country | 从你所在的国家申请 | Nộp hồ sơ từ quốc gia của bạn | 내 나라에서 지원하기 | 自分の国から出願する |
 | financial-aid | Scholarships and financial aid | 奖学金与助学金 | Học bổng và hỗ trợ tài chính | 장학금과 재정 지원 | 奨学金と経済支援 |
 | f1-visa | The F-1 student visa | F-1 学生签证 | Visa du học F-1 | F-1 학생 비자 | F-1 学生ビザ |
 | before-you-leave | Before you leave | 出发前准备 | Trước khi lên đường | 출국 전 준비 | 出発前の準備 |

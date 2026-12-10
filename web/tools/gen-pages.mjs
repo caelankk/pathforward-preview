@@ -15,9 +15,15 @@ const toolTitle = (slug, lang) => (LOC[lang] && LOC[lang][`tool.${slug}.title`])
 const TOOL = {
   "college-match": { en: "College match", zh: "选校匹配", vi: "Gợi ý chọn trường" },
   "resources": { en: "Resource library", zh: "资源库", vi: "Thư viện tài nguyên" },
-  "check-yourself": { en: "Check what you know", zh: "测测你知道多少", vi: "Kiểm tra hiểu biết" }
+  "check-yourself": { en: "Check what you know", zh: "测测你知道多少", vi: "Kiểm tra hiểu biết" },
+  "find-your-college": { en: "Find your college type", zh: "测测你适合哪类大学", vi: "Tìm loại trường phù hợp" },
+  "english-compare": { en: "English test comparison", zh: "英语考试对比", vi: "So sánh bài thi tiếng Anh" },
+  "timeline": { en: "Application timeline", zh: "申请时间线", vi: "Lịch nộp hồ sơ" }
 };
 const q = s => JSON.stringify(s);
+// tool pages use the tool's own one-line description (catalog.ts for en/zh/vi, the locale files for ko/ja)
+const { TOOLS: CAT } = await import("../src/data/catalog.ts");
+const toolDesc = (slug, lang) => (LOC[lang] && LOC[lang][`tool.${slug}.desc`]) ?? CAT.find(x => x.slug === slug)?.desc?.[lang] ?? t(lang, "site.desc");
 
 const TOOLS_FALLBACK = TOOL;
 const pages = [
@@ -28,6 +34,9 @@ const pages = [
   { file: "tools/college-match", title: l => toolTitle("college-match", l), comp: "CollegeMatch" },
   { file: "tools/resources", title: l => toolTitle("resources", l), comp: "Resources" },
   { file: "tools/check-yourself", title: l => toolTitle("check-yourself", l), comp: "CheckYourself" },
+  { file: "tools/find-your-college", title: l => toolTitle("find-your-college", l), comp: "FindCollege" },
+  { file: "tools/english-compare", title: l => toolTitle("english-compare", l), comp: "EnglishCompare" },
+  { file: "tools/timeline", title: l => toolTitle("timeline", l), comp: "Timeline" },
   { file: "about", title: l => t(l, "about.title"), comp: "Pages", props: 'page="about"' },
   { file: "ask", title: l => t(l, "ask.title"), comp: "Ask" },
   { file: "privacy", title: l => t(l, "pv.page"), comp: "Pages", props: 'page="privacy"' }
@@ -41,7 +50,7 @@ for (const lang of ["en", "zh", "vi", "ko", "ja"]) {
     const fm = [
       "---",
       "title: " + q(p.title(lang)),
-      "description: " + q(t(lang, "site.desc")),
+      "description: " + q(p.file.startsWith("tools/") && p.file !== "tools/index" ? toolDesc(p.file.slice(6), lang) : t(lang, "site.desc")),
       "template: splash",
       p.hero ? "hero:\n  title: PathForward" : null,
       "prev: false",

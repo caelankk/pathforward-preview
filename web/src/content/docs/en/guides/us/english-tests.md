@@ -26,8 +26,8 @@ The three most commonly accepted tests are IELTS Academic, TOEFL iBT and the Duo
 | --- | --- | --- | --- |
 | Skills | Listening, reading, writing, speaking | Reading, listening, writing, speaking | Reading, writing, listening, speaking |
 | Length | About 2 h 45 min | About 2 h | About 1 h |
-| Score range | 0–9 bands | 1–6 | 10–160 |
-| Where | Authorized centers | Authorized centers or online | Online from home |
+| Score range | 0–9 bands | 1–6 (score reports also show 0–120) | 10–160 |
+| Where | Authorized centers; IELTS Online at home in some countries | Authorized centers or online | Online from home |
 | University acceptance | Widely accepted | Widely accepted | Accepted by many; policies vary |
 | Typical score validity | 2 years | 2 years | 2 years |
 
@@ -42,12 +42,13 @@ Universities may set different minimum scores. Some accept all three tests, othe
 - Listening: about 30 minutes. Conversations and recordings, then questions.
 - Reading: 60 minutes. Academic texts and comprehension questions.
 - Writing: 60 minutes. Task 1 describes visual information; Task 2 is an essay.
-- Speaking: about 15 minutes. An interview and discussion with an examiner.
+- Speaking: 11–14 minutes. An interview and discussion with an examiner.
 
 **Where to take it**
 
 - **Vietnam**: [British Council](https://www.britishcouncil.vn/) · [IDP Education](https://ielts.idp.com/)
 - **China**: [IELTS China](https://www.chinaielts.org/) · [NEEA (IELTS)](https://ielts.neea.edu.cn/)
+- **Other countries**: [Find an IELTS test center](https://ielts.org/test-centres) · [IELTS Online](https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts) (at home, only in some countries)
 
 **Free preparation**
 
@@ -67,6 +68,7 @@ Universities may set different minimum scores. Some accept all three tests, othe
 
 - **Vietnam**: [ETS: TOEFL registration](https://www.ets.org/toefl.html) · [IIG Vietnam](https://iigvietnam.com/), an authorized test provider
 - **China**: [ETS: TOEFL](https://www.ets.org/toefl.html) · [NEEA (TOEFL)](https://toefl.neea.cn/)
+- **Other countries**: [Find a TOEFL test center and register](https://www.ets.org/toefl/test-takers/ibt/register.html)
 - **Online**: TOEFL iBT Home Edition, through [ETS](https://www.ets.org/toefl.html)
 
 **Free preparation**

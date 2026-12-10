@@ -11,7 +11,9 @@ const page = id.replace(/^[a-z]{2}(\/|$)/, "");
 const here = (p: string) => page.startsWith(p);
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 // the same page in another language
-const swap = (to: string) => Astro.url.pathname.replace(new RegExp("^" + BASE + "/" + lang + "(/|$)"), BASE + "/" + to + "/");
+const onLocale = new RegExp("^" + BASE + "/" + lang + "(/|$)");
+// pages outside a language folder (the 404 page) send each language to its home page
+const swap = (to: string) => onLocale.test(Astro.url.pathname) ? Astro.url.pathname.replace(onLocale, BASE + "/" + to + "/") : BASE + "/" + to + "/";
 const SHORT: Record<string, string> = { en: "EN", zh: "中文", vi: "VI", ko: "한국어", ja: "日本語" };
 const ENG: Record<string, string> = { en: "English", zh: "Chinese", vi: "Vietnamese", ko: "Korean", ja: "Japanese" };
 // one small icon per guide category

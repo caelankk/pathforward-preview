@@ -26,8 +26,8 @@ Ba bài thi được chấp nhận phổ biến nhất là IELTS Academic, TOEFL
 | --- | --- | --- | --- |
 | Kỹ năng | Nghe, đọc, viết, nói | Đọc, nghe, viết, nói | Đọc, viết, nghe, nói |
 | Thời lượng | Khoảng 2 giờ 45 phút | Khoảng 2 giờ | Khoảng 1 giờ |
-| Thang điểm | 0–9 (band) | 1–6 | 10–160 |
-| Nơi thi | Trung tâm được ủy quyền | Trung tâm được ủy quyền hoặc trực tuyến | Trực tuyến tại nhà |
+| Thang điểm | 0–9 (band) | 1–6 (bảng điểm cũng ghi thang 0–120) | 10–160 |
+| Nơi thi | Trung tâm được ủy quyền; một số quốc gia có IELTS Online tại nhà | Trung tâm được ủy quyền hoặc trực tuyến | Trực tuyến tại nhà |
 | Mức độ được các trường chấp nhận | Được chấp nhận rộng rãi | Được chấp nhận rộng rãi | Được nhiều trường chấp nhận; chính sách khác nhau |
 | Thời hạn điểm thường gặp | 2 năm | 2 năm | 2 năm |
 
@@ -42,12 +42,13 @@ Các trường có thể đặt mức điểm tối thiểu khác nhau. Một s�
 - Nghe (Listening): khoảng 30 phút. Nghe các đoạn hội thoại và bản ghi âm, rồi trả lời câu hỏi.
 - Đọc (Reading): 60 phút. Các văn bản học thuật và câu hỏi đọc hiểu.
 - Viết (Writing): 60 phút. Task 1 mô tả thông tin dạng hình ảnh; Task 2 là một bài luận.
-- Nói (Speaking): khoảng 15 phút. Phỏng vấn và thảo luận với giám khảo.
+- Nói (Speaking): 11–14 phút. Phỏng vấn và thảo luận với giám khảo.
 
 **Nơi thi**
 
 - **Việt Nam**: [British Council](https://www.britishcouncil.vn/) · [IDP Education](https://ielts.idp.com/)
 - **Trung Quốc**: [IELTS China](https://www.chinaielts.org/) · [NEEA (IELTS)](https://ielts.neea.edu.cn/)
+- **Quốc gia khác**: [Tìm trung tâm thi IELTS](https://ielts.org/test-centres) · [IELTS Online](https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts) (thi tại nhà, chỉ có ở một số quốc gia)
 
 **Luyện thi miễn phí**
 
@@ -67,6 +68,7 @@ Các trường có thể đặt mức điểm tối thiểu khác nhau. Một s�
 
 - **Việt Nam**: [ETS: đăng ký TOEFL](https://www.ets.org/toefl.html) · [IIG Vietnam](https://iigvietnam.com/), đơn vị tổ chức thi được ủy quyền
 - **Trung Quốc**: [ETS: TOEFL](https://www.ets.org/toefl.html) · [NEEA (TOEFL)](https://toefl.neea.cn/)
+- **Quốc gia khác**: [Tìm trung tâm thi TOEFL và đăng ký](https://www.ets.org/toefl/test-takers/ibt/register.html)
 - **Trực tuyến**: TOEFL iBT Home Edition, qua [ETS](https://www.ets.org/toefl.html)
 
 **Luyện thi miễn phí**

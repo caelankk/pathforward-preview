@@ -1,0 +1,304 @@
+---
+// Application timeline: phases from grade 11 to arrival, from the application-process, financial-aid, f1-visa and
+// before-you-leave guides. "Where are you now?" highlights the current phase and jumps to it; each phase has a checklist
+// (saved only in this browser, localStorage "pf-timeline": { done: { "p1.0": true, … }, now: "g12" }) and links to its guides.
+// Text: src/i18n/more/timeline.ts (tl.<phase> = phase name, tl.<phase>.<n> = checklist items).
+import { t, href, langOf, pick, HTML_LANG } from "../i18n";
+import { guideBySlug } from "../data/catalog";
+import { TOOLS } from "../i18n/locales";
+
+const lang = langOf(Astro.locals);
+type Phase = { id: string; n: number; guides: string[]; tools?: string[]; note?: boolean };
+const GROUPS: { id: string; phases: Phase[] }[] = [
+  { id: "apply", phases: [
+    { id: "p1", n: 5, guides: ["application-process", "sat-act-ap", "english-tests", "financial-aid"], tools: ["english-compare"] },
+    { id: "p2", n: 6, guides: ["application-process", "sat-act-ap", "english-tests", "financial-aid"], tools: ["college-match"] },
+    { id: "p3", n: 7, guides: ["application-process", "financial-aid"] },
+    { id: "p4", n: 4, guides: ["application-process", "financial-aid"] },
+    { id: "p5", n: 4, guides: ["application-process", "financial-aid"] },
+    { id: "p6", n: 3, guides: ["application-process", "financial-aid"] }
+  ] },
+  { id: "visa", phases: [
+    { id: "v1", n: 4, guides: ["f1-visa"] },
+    { id: "v2", n: 5, guides: ["f1-visa"] },
+    { id: "v3", n: 3, guides: ["f1-visa", "before-you-leave"] },
+    { id: "v4", n: 6, guides: ["before-you-leave"] },
+    { id: "v5", n: 2, guides: ["before-you-leave", "f1-visa"] },
+    { id: "v6", n: 5, guides: ["before-you-leave"], note: true }
+  ] }
+];
+// "Where are you now?" → the phases to highlight (the first one is scrolled to)
+const NOW: Record<string, string[]> = { g11: ["p1", "p2"], sum: ["p3"], g12: ["p4", "p5"], adm: ["p6", "v1"] };
+const total = GROUPS.reduce((s, g) => s + g.phases.reduce((a, p) => a + p.n, 0), 0);
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const guideTitle = (slug: string) => { const g = guideBySlug(slug); return g ? ((g.title as Record<string, string | undefined>)[lang] || g.title.en) : slug; };
+const toolTitle = (slug: string) => { const x = TOOLS.find(y => y.slug === slug); return x ? ((x.title as Record<string, string | undefined>)[lang] || x.title.en) : slug; };
+const offset = (gi: number) => GROUPS.slice(0, gi).reduce((s, g) => s + g.phases.length, 0);
+const data = { htmlLang: HTML_LANG[lang], now: NOW, t: pick(lang, ["tl.js."]) };
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const info = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+---
+
+<div class="pf not-content">
+  <section class="band tm-band">
+    <div class="wrap">
+      <header class="tm-top">
+        <h1 id="_top">{t(lang, "tl.title")}</h1>
+        <p class="lead">{t(lang, "tl.lead")}</p>
+      </header>
+      <div class="tm-info" role="note">
+        <Fragment set:html={info} />
+        <div>
+          <p>{t(lang, "tl.note")}</p>
+          <p class="tm-grades">{t(lang, "tl.grades")}</p>
+        </div>
+      </div>
+
+      <div class="tm-layout">
+        <div class="tm-side">
+          <div class="tm-panel">
+            <p class="tm-q" id="tl-now-q">{t(lang, "tl.now")}</p>
+            <div class="chips tm-chips" role="group" aria-labelledby="tl-now-q">
+              {Object.keys(NOW).map(k => <button class="chip" type="button" data-now={k} aria-pressed="false">{t(lang, `tl.c.${k}`)}</button>)}
+            </div>
+            <p class="tm-hint">{t(lang, "tl.nowHint")}</p>
+            <p class="tm-status" id="tl-status" aria-live="polite"></p>
+          </div>
+          <div class="tm-panel">
+            <p class="tm-q">{t(lang, "tl.progress")}</p>
+            <p class="tm-total" id="tl-total">{t(lang, "tl.js.total", { n: 0, total })}</p>
+            <div class="tm-bar" aria-hidden="true"><i id="tl-bar"></i></div>
+            <div class="tm-clear-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="tl-clear">{t(lang, "tl.clear")}</button>
+              <span class="tm-cleared" id="tl-cleared" role="status"></span>
+              <button type="button" class="link-btn tm-undo" id="tl-undo" hidden>{t(lang, "tl.undo")}</button>
+            </div>
+            <p class="tm-saved">{t(lang, "tl.saved")}</p>
+          </div>
+        </div>
+
+        <div class="tm-main">
+          {GROUPS.map((g, gi) => (
+            <section class="tm-group" aria-labelledby={`tl-g-${g.id}`}>
+              <h2 class="tm-group-h" id={`tl-g-${g.id}`}>{t(lang, `tl.g.${g.id}`)}</h2>
+              <p class="tm-group-note">{t(lang, `tl.g.${g.id}Note`)}</p>
+              <ol class="tm-list">
+                {g.phases.map((p, i) => (
+                  <li class="tm-phase" id={`tl-${p.id}`} data-phase={p.id}>
+                    <span class="tm-dot" aria-hidden="true"><span class="tm-num">{offset(gi) + i + 1}</span><Fragment set:html={tick} /></span>
+                    <div class="tm-card">
+                      <div class="tm-head">
+                        <h3 id={`tl-${p.id}-h`} tabindex="-1">{t(lang, `tl.${p.id}`)}</h3>
+                        <span class="here-badge" hidden>{t(lang, "tl.here")}</span>
+                        <span class="tm-count">{t(lang, "tl.js.count", { n: 0, total: p.n })}</span>
+                      </div>
+                      {p.note && <p class="tm-pnote">{t(lang, `tl.${p.id}.note`)}</p>}
+                      <ul class="tm-checks" aria-labelledby={`tl-${p.id}-h`}>
+                        {range(p.n).map(k => (
+                          <li><label><input type="checkbox" data-k={`${p.id}.${k}`} /><span>{t(lang, `tl.${p.id}.${k}`)}</span></label></li>
+                        ))}
+                      </ul>
+                      <p class="tm-links">
+                        <span class="tm-links-h">{t(lang, "tl.guides")}</span>
+                        {p.guides.map(s => <a href={href(lang, `guides/us/${s}/`)}>{guideTitle(s)}</a>)}
+                        {p.tools?.map(s => <a class="tool" href={href(lang, `tools/${s}/`)}>{toolTitle(s)}</a>)}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="tl-data" set:html={JSON.stringify(data)} />
+
+<script>
+  const D = JSON.parse(document.getElementById("tl-data")!.textContent || "{}");
+  const T: Record<string, string> = D.t || {};
+  const NOW: Record<string, string[]> = D.now || {};
+  const KEY = "pf-timeline";
+  const fmt = (k: string, v: Record<string, string | number>) => { let s = T[k] ?? k; for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
+  const listOf = (xs: string[]) => {
+    let s: string;
+    try { s = new (Intl as any).ListFormat(D.htmlLang, { type: "conjunction" }).format(xs); } catch { s = xs.join(", "); }
+    // Chinese: a space between Chinese characters and Latin letters or digits (i18n-src/GLOSSARY.md)
+    if (String(D.htmlLang).startsWith("zh")) s = s.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2").replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
+    return s;
+  };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Saved state: ticked items and the chosen "where are you now", in this browser only
+  type State = { done: Record<string, boolean>; now: string | null };
+  function load(): State {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (v && typeof v === "object") {
+        const done = v.done && typeof v.done === "object" && !Array.isArray(v.done) ? v.done : {};
+        return { done, now: typeof v.now === "string" && NOW[v.now] ? v.now : null };
+      }
+    } catch {}
+    return { done: {}, now: null };
+  }
+  const state = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  const phases = Array.from(document.querySelectorAll<HTMLElement>(".tm-phase"));
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>(".tm-checks input[data-k]"));
+  const totalEl = document.getElementById("tl-total")!;
+  const bar = document.getElementById("tl-bar")!;
+  const clearBtn = document.getElementById("tl-clear") as HTMLButtonElement;
+  const undoBtn = document.getElementById("tl-undo") as HTMLButtonElement;
+  const clearedEl = document.getElementById("tl-cleared")!;
+  const statusEl = document.getElementById("tl-status")!;
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>(".tm-chips .chip[data-now]"));
+
+  function counts() {
+    let all = 0;
+    phases.forEach(p => {
+      const bs = Array.from(p.querySelectorAll<HTMLInputElement>("input[data-k]"));
+      const n = bs.filter(b => b.checked).length;
+      all += n;
+      const c = p.querySelector<HTMLElement>(".tm-count");
+      if (c) c.textContent = fmt("tl.js.count", { n, total: bs.length });
+      p.classList.toggle("is-done", bs.length > 0 && n === bs.length);
+    });
+    totalEl.textContent = fmt("tl.js.total", { n: all, total: boxes.length });
+    bar.style.setProperty("--p", (boxes.length ? (all / boxes.length) * 100 : 0).toFixed(1) + "%");
+    clearBtn.disabled = all === 0;
+  }
+
+  // Checklist
+  let undo: Record<string, boolean> | null = null;
+  const dropUndo = () => { undo = null; undoBtn.hidden = true; clearedEl.textContent = ""; };
+  boxes.forEach(b => {
+    b.checked = !!state.done[b.dataset.k!];
+    b.addEventListener("change", () => {
+      if (b.checked) state.done[b.dataset.k!] = true; else delete state.done[b.dataset.k!];
+      save(); counts();
+      if (undo) dropUndo();
+    });
+  });
+  counts();
+  totalEl.setAttribute("aria-live", "polite"); // after the first count, so loading the page does not announce it
+
+  clearBtn.addEventListener("click", () => {
+    const ticked = boxes.filter(b => b.checked);
+    if (!ticked.length) return;
+    undo = {};
+    ticked.forEach(b => { undo![b.dataset.k!] = true; b.checked = false; });
+    state.done = {};
+    save(); counts();
+    clearedEl.textContent = T["tl.js.cleared"] || "";
+    undoBtn.hidden = false;
+    undoBtn.focus();
+  });
+  undoBtn.addEventListener("click", () => {
+    if (!undo) return;
+    state.done = undo;
+    boxes.forEach(b => { b.checked = !!state.done[b.dataset.k!]; });
+    undo = null;
+    save(); counts();
+    undoBtn.hidden = true;
+    clearedEl.textContent = T["tl.js.restored"] || "";
+    clearBtn.focus();
+  });
+
+  // Where are you now? → highlight those phases, scroll to the first and move focus to its heading
+  const nameOf = (id: string) => (document.getElementById("tl-" + id + "-h")?.textContent || id).trim();
+  function setNow(k: string | null, jump: boolean) {
+    state.now = k; save();
+    chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.now === k)));
+    const ids = k ? NOW[k] || [] : [];
+    phases.forEach(p => {
+      const on = ids.includes(p.dataset.phase!);
+      p.classList.toggle("is-now", on);
+      const badge = p.querySelector<HTMLElement>(".here-badge");
+      if (badge) badge.hidden = !on;
+    });
+    if (!jump) return;
+    statusEl.textContent = ids.length ? fmt("tl.js.now", { when: listOf(ids.map(nameOf)) }) : "";
+    const first = ids.length ? document.getElementById("tl-" + ids[0]) : null;
+    if (first) {
+      first.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      document.getElementById("tl-" + ids[0] + "-h")?.focus({ preventScroll: true });
+    }
+  }
+  chips.forEach(c => c.addEventListener("click", () => {
+    const k = c.dataset.now!;
+    setNow(state.now === k ? null : k, true);
+  }));
+  if (state.now) setNow(state.now, false);
+</script>
+
+<style>
+  .tm-band { padding-top: clamp(40px, 6vw, 72px); }
+  .tm-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 22px; }
+  .tm-top h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.1; letter-spacing: -.04em; font-weight: 600; text-wrap: balance; }
+  :global(:lang(zh-CN)) .tm-top h1 { line-height: 1.3; letter-spacing: .02em; }
+  :global(:lang(vi)) .tm-top h1 { line-height: 1.25; letter-spacing: -.02em; }
+  :global(:lang(ko)) .tm-top h1, :global(:lang(ja)) .tm-top h1 { line-height: 1.3; letter-spacing: -.01em; }
+  @media (min-width: 961px) { .tm-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; } }
+
+  .tm-info { display: flex; gap: 12px; align-items: flex-start; max-width: 860px; margin: 0 0 28px; padding: 14px 18px; border-radius: 18px; background: var(--cream-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent); font-size: .94rem; }
+  .tm-info :global(svg) { width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px; }
+  .tm-info p { margin: 0; }
+  .tm-grades { margin-top: 4px !important; color: var(--muted); }
+
+  /* Controls: on phones above the timeline, on wide screens a sticky column beside it */
+  .tm-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .tm-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .tm-panel { padding: 18px 20px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); }
+  .tm-q { margin: 0 0 10px; font-weight: 650; }
+  .tm-chips .chip { height: auto; min-height: 44px; padding: 9px 16px; line-height: 1.35; text-align: left; }
+  .tm-hint { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
+  .tm-status { margin: 6px 0 0; font-size: .9rem; font-weight: 650; }
+  .tm-status:empty { margin: 0; }
+  .tm-total { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tm-bar { height: 8px; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .tm-bar i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, #A9DCEA, #BFF2C6); transition: width .35s var(--ease); }
+  .tm-clear-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+  .tm-clear-row .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .tm-cleared { font-size: .88rem; color: var(--muted); }
+  .tm-clear-row .tm-undo { min-height: 40px; font-size: .9rem; font-weight: 650; color: var(--fg); }
+  .tm-saved { margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
+  @media (min-width: 961px) {
+    .tm-layout { grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .tm-side { position: sticky; top: calc(var(--sl-nav-height) + 20px); }
+  }
+
+  /* Timeline */
+  .tm-main { min-width: 0; }
+  .tm-group + .tm-group { margin-top: 44px; }
+  .tm-group-h { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.25; margin: 0 0 6px; }
+  .tm-group-note { margin: 0 0 18px; color: var(--muted); font-size: .93rem; max-width: 52em; }
+  .tm-list { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 14px; }
+  .tm-list::before { content: ""; position: absolute; left: 17px; top: 24px; bottom: 24px; width: 3px; border-radius: 3px; background: var(--line); }
+  .tm-phase { position: relative; display: grid; grid-template-columns: 37px minmax(0, 1fr); gap: 12px; scroll-margin-top: calc(var(--sl-nav-height) + 16px); }
+  .tm-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 37px; height: 37px; margin-top: 12px; border-radius: 50%; background: var(--surface); box-shadow: var(--clay), inset 0 0 0 1.5px var(--line); color: var(--muted); font-weight: 700; font-size: .88rem; font-variant-numeric: tabular-nums; transition: background-color .3s, box-shadow .3s; }
+  .tm-dot :global(svg) { display: none; width: 17px; height: 17px; }
+  .tm-phase.is-done .tm-dot { background: var(--mint); color: var(--fg); box-shadow: none; }
+  .tm-phase.is-done .tm-num { display: none; }
+  .tm-phase.is-done .tm-dot :global(svg) { display: block; }
+  .tm-phase.is-now .tm-dot { box-shadow: 0 0 0 5px var(--hi-mark); }
+  .tm-card { min-width: 0; padding: 14px 16px 12px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); transition: box-shadow .25s; }
+  .tm-phase.is-now .tm-card { box-shadow: 0 0 0 3px var(--pink), var(--clay); }
+  .tm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .tm-head h3 { margin: 0; font-size: 1.1rem; line-height: 1.35; letter-spacing: -.01em; }
+  .tm-count { margin-left: auto; font-size: .84rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tm-phase.is-done .tm-count { color: var(--fg); }
+  .tm-pnote { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+  .tm-checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+  .tm-checks label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-radius: 10px; cursor: pointer; }
+  @media (hover: hover) { .tm-checks label:hover { background: var(--surface-2); } }
+  .tm-checks input { width: 20px; height: 20px; min-height: 0; margin: 3px 0 0; padding: 0; flex-shrink: 0; accent-color: #1D1A26; cursor: pointer; box-shadow: none; }
+  .tm-checks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); }
+  .tm-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .tm-links-h { margin-right: 2px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .tm-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 999px; background: var(--blue-soft); color: var(--fg); font-size: .86rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+  .tm-links a.tool { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  @media (hover: hover) { .tm-links a:hover { background: var(--blue); text-decoration: underline; } }
+</style>

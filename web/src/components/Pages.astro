@@ -4,7 +4,9 @@ import BLOCKS from "../data/blocks.json";
 import { STAGES } from "../i18n/locales";
 import { CATEGORIES } from "../data/catalog";
 import { TOOLS } from "../i18n/locales";
-import { t, href, fill, langOf } from "../i18n";
+import { t, href, fill, langOf, asset } from "../i18n";
+import fs from "node:fs";
+import path from "node:path";
 
 interface Props { page: "guides" | "tools" | "about" | "privacy" }
 const { page } = Astro.props;
@@ -13,6 +15,15 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const stageOf = (slug: string) => STAGES.findIndex(s => s.guides[0] === slug || s.guides.includes(slug));
 // sections that open with an h2 become the page's h1 when they head their own page
 const asTitle = (html: string) => html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, "<h1$1>$2</h1>");
+// Founder photos: put a portrait (4:5, at least 600 x 750) at public/team/<name>.jpg (or .png / .webp) and it replaces the placeholder
+const PHOTOS: Record<string, string> = { CL: "cici-liu", LD: "lam-do", NG: "nicki-gong" };
+const photoOf = (ini: string) => ["jpg", "jpeg", "png", "webp"].map(e => `team/${PHOTOS[ini]}.${e}`).find(f => fs.existsSync(path.join(process.cwd(), "public", f)));
+const team = page === "about" ? fill(BLOCKS.team, lang).replace(/<div class="avatar" aria-hidden="true">([A-Z]{2})<\/div>/g, (_m, ini) => {
+  const file = PHOTOS[ini] && photoOf(ini);
+  return file
+    ? `<figure class="member-photo"><img src="${asset(file)}" alt="" width="600" height="750" loading="lazy" decoding="async" /></figure>`
+    : `<figure class="member-photo empty" aria-hidden="true"><span class="ini">${ini}</span><span class="ph">${t(lang, "team.photo")}</span></figure>`;
+}) : "";
 ---
 
 <div class="pf not-content pg">
@@ -65,7 +76,7 @@ const asTitle = (html: string) => html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, 
         </div>
       </section>
       <Fragment set:html={fill(BLOCKS.partner, lang)} />
-      <Fragment set:html={fill(BLOCKS.team, lang)} />
+      <Fragment set:html={team} />
     </>
   )}
 
@@ -87,7 +98,7 @@ const asTitle = (html: string) => html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, 
     // "Clear my answers": removes everything this site stored in this browser
     const msg = JSON.parse(document.getElementById("pv-strings")?.textContent || "{}");
     document.getElementById("pv-clear")?.addEventListener("click", () => {
-      ["pf-quiz-pre", "pf-checks", "pf-stage", "pf-still"].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+      ["pf-quiz-pre", "pf-checks", "pf-stage", "pf-still", "pf-timeline"].forEach(k => { try { localStorage.removeItem(k); } catch {} });
       const out = document.getElementById("pv-cleared"); if (out) out.textContent = msg.cleared || "";
     });
   </script>
@@ -125,4 +136,18 @@ const asTitle = (html: string) => html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, 
   .pg-h2 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); margin: 0 0 20px; }
   .pg-narrow { max-width: 760px; }
   .pv-list { display: grid; gap: 10px; padding-left: 1.2rem; margin: 0 0 24px; }
+  /* founder photo slots (About) */
+  :global(.pf .member-photo) { margin: -8px -8px 4px; aspect-ratio: 4 / 5; border-radius: calc(var(--radius) - 6px); overflow: hidden; background: var(--blue-soft); }
+  :global(.pf .member:nth-child(2) .member-photo) { background: var(--mint-soft); }
+  :global(.pf .member:nth-child(3) .member-photo) { background: var(--cream-soft); }
+  :global(.pf .member-photo img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :global(.pf .member-photo.empty) { display: grid; place-content: center; justify-items: center; gap: 10px; border: 2px dashed color-mix(in srgb, var(--fg) 16%, transparent); }
+  :global(.pf .member-photo .ini) { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--surface); font-family: var(--font-round); font-weight: 800; font-size: 1.3rem; box-shadow: var(--clay); }
+  :global(.pf .member-photo .ph) { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  @media (max-width: 620px) {
+    :global(.pf .member .member-photo) { grid-row: span 2; margin: 0; width: 72px; aspect-ratio: 4 / 5; border-radius: 14px; }
+    :global(.pf .member .member-photo .ini) { width: 44px; height: 44px; font-size: .9rem; box-shadow: none; }
+    :global(.pf .member .member-photo .ph) { display: none; }
+    :global(.pf .member) { grid-template-columns: 72px minmax(0, 1fr) !important; }
+  }
 </style>

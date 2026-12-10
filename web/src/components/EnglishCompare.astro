@@ -1,0 +1,310 @@
+---
+// English test comparison: IELTS Academic, TOEFL iBT and the Duolingo English Test side by side, with the numbers of the
+// "English tests compared" guide (keep both in step). Chips let the student say what matters to them and highlight the
+// tests that fit, with a reason for each; "Where can I take it?" links to each official registration / test-center page.
+// Text: src/i18n/more/english-compare.ts. Everything runs in the browser; nothing is stored or sent.
+import { t, href, langOf, pick, HTML_LANG } from "../i18n";
+
+const lang = langOf(Astro.locals);
+const TESTS = ["ielts", "toefl", "det"] as const;
+const NAMES: Record<string, string> = { ielts: "IELTS Academic", toefl: "TOEFL iBT", det: "Duolingo English Test" };
+const NEEDS = ["home", "center", "short", "examiner", "wide"] as const;
+// Which test fits which need, from the guide: where you take it, total length, speaking with an examiner, university acceptance
+const FIT: Record<string, Record<string, boolean>> = {
+  home: { ielts: false, toefl: true, det: true },
+  center: { ielts: true, toefl: true, det: false },
+  short: { ielts: false, toefl: false, det: true },
+  examiner: { ielts: true, toefl: false, det: false },
+  wide: { ielts: true, toefl: true, det: false }
+};
+const SECTIONS: Record<string, number> = { ielts: 4, toefl: 4, det: 2 };
+const ROWS = ["sections", "length", "score", "where", "valid", "accept", "check"] as const;
+const cell = (row: string, x: string) => (row === "valid" ? t(lang, "ec.c.valid") : t(lang, `ec.c.${row}.${x}`));
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+// Official pages (checked 2026-12: all return HTTP 200)
+const LINKS: Record<string, { url: string; key: string }[]> = {
+  ielts: [
+    { url: "https://ielts.org/test-centres", key: "ec.w.ielts.link" },
+    { url: "https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts", key: "ec.w.ielts.online" }
+  ],
+  toefl: [
+    { url: "https://www.ets.org/toefl/test-takers/ibt/register.html", key: "ec.w.toefl.link" },
+    { url: "https://www.ets.org/toefl/test-takers/ibt/register/at-home-requirements.html", key: "ec.w.toefl.home" }
+  ],
+  det: [{ url: "https://englishtest.duolingo.com/applicants", key: "ec.w.det.link" }]
+};
+const data = { htmlLang: HTML_LANG[lang], names: NAMES, fit: FIT, t: pick(lang, ["ec.js."]) };
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const dash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
+const ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>';
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+const info = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+---
+
+<div class="pf not-content" id="ec-root">
+  <section class="band ec-band">
+    <div class="wrap">
+      <header class="ec-top">
+        <h1 id="_top">{t(lang, "ec.title")}</h1>
+        <p class="lead">{t(lang, "ec.lead")}</p>
+      </header>
+
+      <div class="ec-pick">
+        <p class="ec-pick-q" id="ec-pick-q">{t(lang, "ec.pick")}</p>
+        <p class="ec-hint">{t(lang, "ec.pickHint")}</p>
+        <div class="chips ec-chips" role="group" aria-labelledby="ec-pick-q">
+          {[...NEEDS, "unsure"].map(n => (
+            <button class="chip" type="button" data-need={n} aria-pressed="false">{t(lang, `ec.n.${n}`)}</button>
+          ))}
+        </div>
+        <p class="ec-status" id="ec-status" aria-live="polite"></p>
+        <div class="ec-pick-foot">
+          <p class="ec-norank">{t(lang, "ec.noRank")}</p>
+          <button type="button" class="m-reset" id="ec-reset" hidden>{t(lang, "ec.reset")}</button>
+        </div>
+      </div>
+
+      <section class="ec-sec" aria-labelledby="ec-compare-h">
+        <h2 class="ec-h2" id="ec-compare-h">{t(lang, "ec.h.compare")}</h2>
+
+        {/* Wide screens: one table, a column per test */}
+        <div class="ec-table-wrap">
+          <table class="ec-table">
+            <caption class="sr">{t(lang, "ec.caption")}</caption>
+            <thead>
+              <tr>
+                <td class="ec-corner"></td>
+                {TESTS.map(x => (
+                  <th scope="col" data-test={x}>
+                    <span class="ec-name" lang="en" translate="no">{NAMES[x]}</span>
+                    <span class="ec-badge" data-badge={x} hidden><Fragment set:html={tick} />{t(lang, "ec.fit")}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-why hidden>
+                <th scope="row">{t(lang, "ec.forYou")}</th>
+                {TESTS.map(x => (
+                  <td data-test={x}>
+                    <ul class="ec-why">
+                      {NEEDS.map(n => (
+                        <li data-r={n} class:list={[FIT[n][x] ? "yes" : "no"]} hidden>
+                          <Fragment set:html={FIT[n][x] ? tick : dash} />
+                          <span><span class="sr">{t(lang, FIT[n][x] ? "ec.yes" : "ec.no")} </span>{t(lang, `ec.r.${n}.${x}`)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                ))}
+              </tr>
+              {ROWS.map(row => (
+                <tr>
+                  <th scope="row">{t(lang, `ec.row.${row}`)}</th>
+                  {TESTS.map(x => (
+                    <td data-test={x}>
+                      {row === "sections"
+                        ? <ul class="ec-ul">{range(SECTIONS[x]).map(i => <li>{t(lang, `ec.c.sections.${x}.${i}`)}</li>)}</ul>
+                        : cell(row, x)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Phones: a card per test */}
+        <ul class="ec-cards">
+          {TESTS.map(x => (
+            <li class="ec-card" data-test={x}>
+              <div class="ec-card-head">
+                <h3 lang="en" translate="no">{NAMES[x]}</h3>
+                <span class="ec-badge" data-badge={x} hidden><Fragment set:html={tick} />{t(lang, "ec.fit")}</span>
+              </div>
+              <ul class="ec-why" data-why hidden>
+                {NEEDS.map(n => (
+                  <li data-r={n} class:list={[FIT[n][x] ? "yes" : "no"]} hidden>
+                    <Fragment set:html={FIT[n][x] ? tick : dash} />
+                    <span><span class="sr">{t(lang, FIT[n][x] ? "ec.yes" : "ec.no")} </span>{t(lang, `ec.r.${n}.${x}`)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl class="ec-dl">
+                {ROWS.map(row => (
+                  <div>
+                    <dt>{t(lang, `ec.row.${row}`)}</dt>
+                    <dd>
+                      {row === "sections"
+                        ? <ul class="ec-ul">{range(SECTIONS[x]).map(i => <li>{t(lang, `ec.c.sections.${x}.${i}`)}</li>)}</ul>
+                        : cell(row, x)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <p class="ec-change">{t(lang, "ec.change")}</p>
+      </section>
+
+      <section class="ec-sec" aria-labelledby="ec-where-h">
+        <h2 class="ec-h2" id="ec-where-h">{t(lang, "ec.h.where")}</h2>
+        <p class="ec-sub">{t(lang, "ec.whereLead")}</p>
+        <div class="ec-remind" role="note">
+          <Fragment set:html={info} />
+          <div>
+            <p class="ec-remind-h">{t(lang, "ec.remind.h")}</p>
+            <p>{t(lang, "ec.remind")}</p>
+          </div>
+        </div>
+        <ul class="ec-where-grid">
+          {TESTS.map(x => (
+            <li class="ec-where-card" data-test={x}>
+              <h3 lang="en" translate="no">{NAMES[x]}</h3>
+              <p>{t(lang, `ec.w.${x}`)}</p>
+              {x === "det" && <ul class="ec-need">{range(5).map(i => <li>{t(lang, `ec.w.det.${i}`)}</li>)}</ul>}
+              <div class="ec-links">
+                {LINKS[x].map(l => (
+                  <a class="ec-ext" href={l.url} target="_blank" rel="noopener noreferrer">
+                    <span>{t(lang, l.key)}</span><Fragment set:html={ext} /><span class="sr"> {t(lang, "ec.newTab")}</span>
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="ec-guide">
+          <a class="btn btn-primary btn-sm" href={href(lang, "guides/us/english-tests/")}><span>{t(lang, "ec.guide")}</span><Fragment set:html={arrow} /></a>
+          <p>{t(lang, "ec.guideNote")}</p>
+        </div>
+      </section>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="ec-data" set:html={JSON.stringify(data)} />
+
+<script>
+  const D = JSON.parse(document.getElementById("ec-data")!.textContent || "{}");
+  const T: Record<string, string> = D.t || {};
+  const FIT: Record<string, Record<string, boolean>> = D.fit || {};
+  const NAMES: Record<string, string> = D.names || {};
+  const TESTS = Object.keys(NAMES);
+  const root = document.getElementById("ec-root")!;
+  const chips = Array.from(root.querySelectorAll<HTMLButtonElement>(".ec-chips .chip[data-need]"));
+  const status = document.getElementById("ec-status")!;
+  const reset = document.getElementById("ec-reset") as HTMLButtonElement;
+  const all = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+  const listOf = (xs: string[]) => {
+    let s: string;
+    try { s = new (Intl as any).ListFormat(D.htmlLang, { type: "conjunction" }).format(xs); } catch { s = xs.join(", "); }
+    // Chinese: a space between Chinese characters and Latin letters or digits (i18n-src/GLOSSARY.md)
+    if (String(D.htmlLang).startsWith("zh")) s = s.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2").replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
+    return s;
+  };
+  const picked = new Set<string>();
+
+  function render() {
+    chips.forEach(c => c.setAttribute("aria-pressed", String(picked.has(c.dataset.need!))));
+    const unsure = picked.has("unsure");
+    const needs = unsure ? [] : Array.from(picked);
+    // a test fits when it matches every need the student picked
+    const fits = needs.length ? TESTS.filter(x => needs.every(n => FIT[n] && FIT[n][x])) : [];
+    all("[data-why]").forEach(el => { el.hidden = needs.length === 0; });
+    all("[data-r]").forEach(el => { el.hidden = !needs.includes(el.dataset.r!); });
+    all("[data-test]").forEach(el => el.classList.toggle("is-fit", fits.includes(el.dataset.test!)));
+    all("[data-badge]").forEach(el => { el.hidden = !fits.includes(el.dataset.badge!); });
+    status.textContent = unsure ? (T["ec.js.unsure"] || "")
+      : !needs.length ? ""
+      : fits.length ? (T["ec.js.fits"] || "{list}").replace("{list}", listOf(fits.map(x => NAMES[x])))
+      : (T["ec.js.none"] || "");
+    reset.hidden = picked.size === 0;
+  }
+
+  chips.forEach(c => c.addEventListener("click", () => {
+    const n = c.dataset.need!;
+    if (picked.has(n)) picked.delete(n);
+    else if (n === "unsure") { picked.clear(); picked.add(n); }
+    else { picked.delete("unsure"); picked.add(n); }
+    render();
+  }));
+  reset.addEventListener("click", () => { picked.clear(); render(); chips[0]?.focus(); });
+</script>
+
+<style>
+  .ec-band { padding-top: clamp(40px, 6vw, 72px); }
+  .ec-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 28px; }
+  .ec-top h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.1; letter-spacing: -.04em; font-weight: 600; text-wrap: balance; }
+  :global(:lang(zh-CN)) .ec-top h1 { line-height: 1.3; letter-spacing: .02em; }
+  :global(:lang(vi)) .ec-top h1 { line-height: 1.25; letter-spacing: -.02em; }
+  :global(:lang(ko)) .ec-top h1, :global(:lang(ja)) .ec-top h1 { line-height: 1.3; letter-spacing: -.01em; }
+  @media (min-width: 961px) { .ec-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; } }
+
+  /* What matters to you */
+  .ec-pick { display: grid; gap: 12px; padding: clamp(18px, 3vw, 28px); border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); }
+  .ec-pick-q { margin: 0; font-weight: 650; font-size: 1.05rem; }
+  .ec-hint { margin: -8px 0 0; color: var(--muted); font-size: .9rem; }
+  .ec-chips .chip { height: auto; min-height: 44px; padding: 9px 16px; line-height: 1.35; text-align: left; }
+  .ec-status { margin: 0; font-weight: 650; max-width: 60em; }
+  .ec-pick-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+  .ec-norank { margin: 0; color: var(--muted); font-size: .86rem; max-width: 52em; }
+
+  /* Side by side */
+  .ec-sec { margin-top: clamp(40px, 6vw, 64px); }
+  .ec-h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.25; margin: 0 0 16px; }
+  .ec-ul { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
+  .ec-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 8px; border-radius: 999px; background: var(--mint); color: var(--fg); font-size: .8rem; font-weight: 700; line-height: 1.4; }
+  .ec-badge :global(svg) { width: 14px; height: 14px; flex-shrink: 0; }
+  .ec-why { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .9rem; line-height: 1.45; }
+  .ec-why li { display: flex; gap: 7px; align-items: flex-start; }
+  .ec-why li.no { color: var(--muted); }
+  .ec-why :global(svg) { width: 16px; height: 16px; flex-shrink: 0; margin-top: .15em; }
+
+  .ec-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .ec-card { padding: 18px 18px 6px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); transition: background-color .25s, box-shadow .25s; }
+  .ec-card.is-fit { background: var(--mint-soft); box-shadow: var(--clay), inset 0 0 0 2px #8FD9A4; }
+  .ec-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .ec-card h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.01em; }
+  .ec-card .ec-why { margin-top: 12px; }
+  .ec-dl { margin: 10px 0 0; }
+  .ec-dl > div { padding: 11px 0; border-top: 1px solid var(--line); }
+  .ec-dl dt { font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+  .ec-dl dd { margin: 3px 0 0; }
+
+  .ec-table-wrap { display: none; }
+  .ec-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--surface); border-radius: var(--radius); box-shadow: var(--clay); overflow: hidden; font-size: .95rem; line-height: 1.55; }
+  .ec-table th, .ec-table td { padding: 14px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); transition: background-color .25s; }
+  .ec-table thead th, .ec-table thead td { border-top: 0; background: var(--blue-soft); }
+  .ec-table thead th { font-size: 1.05rem; }
+  .ec-table thead th.is-fit { background: var(--mint); }
+  .ec-table thead .ec-badge { margin-top: 6px; background: var(--surface); }
+  .ec-table tbody th { font-size: .86rem; font-weight: 700; color: var(--muted); }
+  .ec-table td.is-fit { background: var(--mint-soft); }
+  .ec-corner { width: 12rem; }
+  .ec-name { display: block; font-weight: 700; }
+  @media (min-width: 820px) {
+    .ec-cards { display: none; }
+    .ec-table-wrap { display: block; }
+  }
+  .ec-change { margin: 14px 0 0; color: var(--muted); font-size: .86rem; max-width: 60em; }
+
+  /* Where can I take it? */
+  .ec-sub { margin: -6px 0 18px; color: var(--muted); max-width: 60ch; }
+  .ec-remind { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 16px 18px; border-radius: 18px; background: var(--cream-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent); }
+  .ec-remind :global(svg) { width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px; }
+  .ec-remind p { margin: 0; }
+  .ec-remind-h { font-weight: 700; }
+  .ec-where-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  @media (min-width: 820px) { .ec-where-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ec-where-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 20px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); transition: box-shadow .25s; }
+  .ec-where-card.is-fit { box-shadow: var(--clay), inset 0 0 0 2px #8FD9A4; }
+  .ec-where-card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
+  .ec-where-card p { margin: 0; }
+  .ec-need { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; font-size: .93rem; }
+  .ec-links { display: grid; gap: 2px; margin-top: auto; padding-top: 4px; }
+  .ec-ext { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; width: fit-content; font-weight: 650; color: var(--fg); text-decoration: underline; text-underline-offset: .22em; }
+  .ec-ext :global(svg) { width: 15px; height: 15px; flex-shrink: 0; }
+  .ec-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; }
+  .ec-guide p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .ec-guide .btn { white-space: normal; height: auto; text-align: left; line-height: 1.3; padding-block: 8px; }
+</style>

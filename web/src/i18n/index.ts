@@ -8,12 +8,16 @@ export const HTML_LANG: Record<Lang, string> = { en: "en", zh: "zh-CN", vi: "vi"
 export const LANG_NAME: Record<Lang, string> = { en: "English", zh: "中文", vi: "Tiếng Việt", ko: "한국어", ja: "日本語" };
 
 const S = STRINGS as Record<string, Record<string, string>>;
+// More interface text, one file per feature: src/i18n/more/<feature>.ts, each `export default { en: {...}, zh: {...}, vi: {...}, ko: {...}, ja: {...} }`
+const moreFiles = import.meta.glob("./more/*.ts", { eager: true, import: "default" }) as Record<string, Partial<Record<Lang, Record<string, string>>>>;
+const MORE: Partial<Record<Lang, Record<string, string>>> = {};
+for (const f of Object.values(moreFiles)) for (const l in f) MORE[l as Lang] = { ...MORE[l as Lang], ...f[l as Lang] };
 const cache = new Map<Lang, Record<string, string>>();
 /** All strings for one language, falling back to English for anything missing. */
 export function dict(lang: Lang): Record<string, string> {
   if (!cache.has(lang)) {
     const own = lang === "ko" || lang === "ja" ? (LOCALE_DICTS[lang] || {}) : { ...S[lang], ...(EXTRA as any)[lang] };
-    cache.set(lang, { ...S.en, ...EXTRA.en, ...own });
+    cache.set(lang, { ...S.en, ...EXTRA.en, ...MORE.en, ...own, ...MORE[lang] });
   }
   return cache.get(lang)!;
 }

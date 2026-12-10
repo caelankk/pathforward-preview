@@ -26,8 +26,8 @@ sources:
 | --- | --- | --- | --- |
 | 考查技能 | 听力、阅读、写作、口语 | 阅读、听力、写作、口语 | 阅读、写作、听力、口语 |
 | 时长 | 约 2 小时 45 分钟 | 约 2 小时 | 约 1 小时 |
-| 分数范围 | 0–9 分 | 1–6 分 | 10–160 分 |
-| 考试地点 | 授权考点 | 授权考点或在线 | 在家在线考试 |
+| 分数范围 | 0–9 分 | 1–6 分（成绩单也会显示 0–120 分） | 10–160 分 |
+| 考试地点 | 授权考点；部分国家可在家参加 IELTS Online | 授权考点或在线 | 在家在线考试 |
 | 大学认可度 | 广泛认可 | 广泛认可 | 许多大学认可，政策不一 |
 | 一般成绩有效期 | 2 年 | 2 年 | 2 年 |
 
@@ -42,12 +42,13 @@ sources:
 - 听力：约 30 分钟。听对话和录音，然后答题。
 - 阅读：60 分钟。阅读学术文章并回答理解题。
 - 写作：60 分钟。Task 1 描述视觉信息（如图表）；Task 2 写一篇文章。
-- 口语：约 15 分钟。与考官进行面谈和讨论。
+- 口语：11–14 分钟。与考官进行面谈和讨论。
 
 **考试地点**
 
 - **越南**：[British Council](https://www.britishcouncil.vn/)（英国文化协会）· [IDP Education](https://ielts.idp.com/)
 - **中国**：[IELTS China](https://www.chinaielts.org/) · [NEEA（IELTS）](https://ielts.neea.edu.cn/)（教育部教育考试院）
+- **其他国家**：[查找 IELTS 考点](https://ielts.org/test-centres) · [IELTS Online](https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts)（居家考试，仅部分国家提供）
 
 **免费备考资源**
 
@@ -67,6 +68,7 @@ sources:
 
 - **越南**：[ETS：TOEFL 报名](https://www.ets.org/toefl.html) · [IIG Vietnam](https://iigvietnam.com/)，授权考试服务机构
 - **中国**：[ETS：TOEFL](https://www.ets.org/toefl.html) · [NEEA（TOEFL）](https://toefl.neea.cn/)
+- **其他国家**：[查找 TOEFL 考点并报名](https://www.ets.org/toefl/test-takers/ibt/register.html)
 - **在线**：TOEFL iBT Home Edition（居家版），通过 [ETS](https://www.ets.org/toefl.html) 参加
 
 **免费备考资源**

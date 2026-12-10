@@ -1,81 +1,229 @@
 ---
-// College match (moved from the single-page site): five questions, colleges ranked by fit with the reasons.
-import BLOCKS from "../data/blocks.json";
+// College match: the student's grades and preferences in, colleges ranked by fit out, with official figures
+// (U.S. Department of Education College Scorecard) and a rough reach / match / safety estimate.
 import SCHOOLS from "../data/schools.json";
-import { fill, langOf, pick } from "../i18n";
+import { t, href, langOf, pick } from "../i18n";
 
 const lang = langOf(Astro.locals);
-const html = fill(BLOCKS.match, lang).replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, "<h1$1>$2</h1>");
-const data = { lang, schools: SCHOOLS, t: pick(lang, ["m.", "sep"]) };
+const data = { lang, schools: SCHOOLS, t: pick(lang, ["cm.", "sep"]) };
+const Q: { q: string; opts: string[]; lab: (v: string) => string; more?: boolean }[] = [
+  { q: "field", opts: ["stem", "bus", "soc", "hum", "art", "health", "edu", "any"], lab: v => v === "any" ? "cm.undecided" : "cm.f." + v },
+  { q: "budget", opts: ["b20", "b35", "b50", "any"], lab: v => v === "any" ? "cm.budget.any" : "cm.budget." + v },
+  { q: "aid", opts: ["need", "merit", "none"], lab: v => "cm.aid." + v },
+  { q: "reg", opts: ["ne", "mw", "s", "w", "any"], lab: v => v === "any" ? "cm.anywhere" : "cm.reg." + v },
+  { q: "set", opts: ["city", "suburb", "town", "any"], lab: v => v === "any" ? "cm.any" : "cm.set." + v },
+  { q: "sz", opts: ["small", "mid", "large", "any"], lab: v => v === "any" ? "cm.any" : "cm.sz." + v },
+  { q: "kind", opts: ["uni", "lac", "art", "cc", "women", "hbcu", "any"], lab: v => v === "any" ? "cm.any" : "cm.kind." + v },
+  { q: "ctl", opts: ["pub", "pri", "any"], lab: v => v === "any" ? "cm.any" : "cm.ctl." + v, more: true },
+  { q: "clim", opts: ["warm", "mild", "seasons", "any"], lab: v => v === "any" ? "cm.any" : "cm.clim." + v, more: true },
+  { q: "live", opts: ["low", "any"], lab: v => v === "any" ? "cm.any" : "cm.lv.low", more: true },
+  { q: "ratio", opts: ["small", "any"], lab: v => v === "any" ? "cm.any" : "cm.rt.small", more: true },
+  { q: "intl", opts: ["many", "any"], lab: v => v === "any" ? "cm.any" : "cm.in.many", more: true },
+  { q: "test", opts: ["opt", "any"], lab: v => v === "any" ? "cm.any" : "cm.tq.opt", more: true }
+];
+const chip = (q: string, v: string, label: string) => `<button class="chip" type="button" data-v="${v}" aria-pressed="false">${label}</button>`;
+const group = (x: typeof Q[number]) => `<fieldset class="m-q" data-q="${x.q}"><legend>${t(lang, "cm.q." + x.q)}</legend><div class="chips">${x.opts.map(v => chip(x.q, v, t(lang, x.lab(v)))).join("")}</div></fieldset>`;
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+const info = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
 ---
 
-<div class="pf not-content"><Fragment set:html={html} /></div>
+<div class="pf not-content">
+  <section class="band band-mint" aria-labelledby="_top">
+    <div class="wrap">
+      <div class="m-head">
+        <h1 id="_top">{t(lang, "cm.title")}</h1>
+        <p class="lead">{t(lang, "cm.lead")}</p>
+        <p class="cm-quiz">{t(lang, "cm.quizHint")} <a href={href(lang, "tools/find-your-college/")}>{t(lang, "cm.quizLink")}</a></p>
+      </div>
+      <div class="match-grid">
+        <form class="m-qs" id="m-form" onsubmit="return false" novalidate>
+          <fieldset class="m-q cm-me">
+            <legend>{t(lang, "cm.me")}</legend>
+            <p class="cm-hint">{t(lang, "cm.meHint")}</p>
+            <div class="cm-inputs">
+              <label><span>{t(lang, "cm.gpa")}</span><input id="in-gpa" type="number" inputmode="decimal" min="0" max="4" step="0.01" /></label>
+              <label><span>{t(lang, "cm.sat")}</span><input id="in-sat" type="number" inputmode="numeric" min="400" max="1600" step="10" /></label>
+              <label><span>{t(lang, "cm.act")}</span><input id="in-act" type="number" inputmode="numeric" min="1" max="36" step="1" /></label>
+            </div>
+            <p class="cm-err" id="in-err" role="alert" hidden></p>
+          </fieldset>
+          <Fragment set:html={Q.filter(x => !x.more).map(group).join("")} />
+          <details class="cm-morefilters" id="cm-mf">
+            <summary>{t(lang, "cm.moreFilters")}</summary>
+            <Fragment set:html={Q.filter(x => x.more).map(group).join("")} />
+          </details>
+          <button class="m-reset" type="button" id="m-reset" hidden>{t(lang, "cm.reset")}</button>
+        </form>
+        <div class="m-res">
+          <div class="m-res-head">
+            <h2>{t(lang, "cm.results")}</h2>
+            <p class="m-count" id="m-count" aria-live="polite"></p>
+          </div>
+          <div class="cm-tools" id="cm-tools">
+            <label class="cm-sort"><span>{t(lang, "cm.sort")}</span>
+              <select id="cm-sort">
+                <option value="match">{t(lang, "cm.sort.match")}</option>
+                <option value="cost">{t(lang, "cm.sort.cost")}</option>
+                <option value="rate">{t(lang, "cm.sort.rate")}</option>
+                <option value="name">{t(lang, "cm.sort.name")}</option>
+              </select>
+            </label>
+            <label class="chk cm-strict"><input type="checkbox" id="cm-strict" /><span>{t(lang, "cm.strict")}</span></label>
+            <div class="chips cm-chance" id="cm-chance" role="group" aria-label={t(lang, "cm.th.chance")} hidden>
+              {["all", "reach", "match", "safety"].map((v, i) => <button class="chip" type="button" data-c={v} aria-pressed={String(i === 0)}>{t(lang, v === "all" ? "cm.ch.all" : "cm.ch." + v)}</button>)}
+            </div>
+          </div>
+          <div id="m-list"></div>
+          <p class="m-ask" id="m-ask" hidden><span>{t(lang, "cm.ask")}</span><a class="btn btn-primary btn-sm" href={href(lang, "ask/")}><span>{t(lang, "n.askShort")}</span><Fragment set:html={arrow} /></a></p>
+          <div class="cm-notes">
+            <p class="m-note"><Fragment set:html={info} /><span>{t(lang, "cm.note")}</span></p>
+            <p class="m-note"><Fragment set:html={info} /><span>{t(lang, "cm.noteChance")}</span></p>
+            <p class="m-note"><Fragment set:html={info} /><span>{t(lang, "cm.noteEnglish")} <a href={href(lang, "tools/english-compare/")}>{t(lang, "cm.noteEnglishLink")}</a></span></p>
+            <p class="cm-src">{t(lang, "cm.source")} <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener noreferrer">College Scorecard</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 <script type="application/json" id="match-data" set:html={JSON.stringify(data)} />
 
 <script>
+  import { score, sortRows, renderTable, wireTable, fromQuery, esc, activeCrits, BUDGET, type School, type Prefs } from "../scripts/match-core";
   const D = JSON.parse(document.getElementById("match-data")!.textContent || "{}");
   const T: Record<string, string> = D.t;
   const t = (k: string, v?: Record<string, string | number>) => { let s = T[k] ?? k; if (v) for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
-  const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
   const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as HTMLElement[];
-  const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  const ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>';
-  const KEYS = ["field", "region", "size", "setting", "aid"] as const;
-  const M: Record<string, string | null> = { field: null, region: null, size: null, setting: null, aid: null };
-  let shown = 6;
-  const S = (D.schools as any[]).map((r, i) => ({ i, name: r[0], zh: r[1], place: r[2], region: r[3], size: r[4], setting: r[5], kind: r[6], control: r[7], fields: String(r[8]).split(" "), aid: !!r[9], url: r[10] }));
-  const zh = D.lang === "zh";
+  const S: School[] = D.schools;
+  const idx = new Map(S.map((s, i) => [s, i]));
+  const P: Prefs = {};
+  let shown = 12, chanceF = "all";
+  const list = $("#m-list");
+  const inGpa = $("#in-gpa") as HTMLInputElement, inSat = $("#in-sat") as HTMLInputElement, inAct = $("#in-act") as HTMLInputElement;
 
-  function render() {
-    const list = $("#m-list"), answered = KEYS.some(k => M[k] !== null);
-    $("#m-reset").hidden = !answered; $("#m-ask").hidden = true;
-    if (!answered) { list.innerHTML = '<p class="m-empty">' + esc(t("m.empty")) + "</p>"; $("#m-count").textContent = ""; return; }
-    const real = (k: string) => M[k] && M[k] !== "any";
-    const crit = ["field", "region", "size", "setting"].filter(real).length + (M.aid === "yes" ? 1 : 0);
-    const rows = S.map(s => {
-      let sc = 0; const why: [string, string][] = [];
-      if (real("field") && s.fields.includes(M.field!)) { sc += 3; let fx = t("m." + M.field); if (!zh) fx = fx.charAt(0).toLowerCase() + fx.slice(1); why.push(["", t("m.knownFor", { x: fx })]); }
-      if (real("region") && s.region === M.region) { sc += 4; why.push(["", t("m." + M.region)]); }
-      if (real("size") && s.size === M.size) { sc += 2; why.push(["", t("m." + M.size)]); }
-      if (real("setting") && s.setting === M.setting) { sc += 2; why.push(["", t("m." + M.setting)]); }
-      if (M.aid === "yes" && s.aid) sc += 3;
-      if (s.aid && M.aid !== "no") why.push(["aid", t("m.aid")]);
-      return { s, sc, why };
-    }).filter(r => crit === 0 || r.sc > 0).sort((a, b) => b.sc - a.sc || a.s.i - b.s.i);
-    $("#m-count").textContent = t("m.count", { n: rows.length, total: S.length });
-    if (!rows.length) { list.innerHTML = '<p class="m-empty">' + esc(t("m.none")) + "</p>"; return; }
-    $("#m-ask").hidden = false;
-    list.innerHTML = '<ul class="m-list">' + rows.slice(0, shown).map(r => {
-      const s = r.s;
-      const title = zh ? esc(s.zh) + '<span class="alt" lang="en">' + esc(s.name) + "</span>" : '<span lang="en">' + esc(s.name) + "</span>";
-      const meta = '<span translate="no">' + esc(s.place) + "</span> · " + esc(t("m." + s.region)) + " · " + esc(t("m." + s.control)) + " · " + esc(t("m.k." + s.kind));
-      const why = r.why.length ? '<ul class="m-why" aria-label="' + esc(t("m.why")) + '">' + r.why.map(w => "<li" + (w[0] ? ' class="' + w[0] + '"' : "") + ">" + tick + esc(w[1]) + "</li>").join("") + "</ul>" : "";
-      const aidCheck = !s.aid && (M.aid === "yes" || M.aid === "unsure") ? '<p class="m-aidcheck">' + esc(t("m.aidCheck")) + "</p>" : "";
-      return '<li class="m-card"><h4>' + title + "</h4>" +
-        '<a class="m-link" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("m.visit")) + '<span class="sr"> · ' + esc(zh ? s.zh : s.name) + "</span>" + ext + "</a>" +
-        '<p class="m-meta">' + meta + "</p>" + why + aidCheck + "</li>";
-    }).join("") + "</ul>" + (rows.length > shown ? '<button class="btn btn-ghost btn-sm m-more" type="button" id="m-more">' + esc(t("m.more")) + "</button>" : "");
+  // show = true when the student has left the box; while typing, errors only clear (no alert on every key)
+  function readInputs(show = true) {
+    const err: string[] = [];
+    const num = (el: HTMLInputElement, lo: number, hi: number, key: string) => {
+      const raw = el.value.trim();
+      const v = Number(raw), bad = !!raw && (!isFinite(v) || v < lo || v > hi);
+      if (!bad) { el.removeAttribute("aria-invalid"); return raw ? v : null; }
+      if (show || el.hasAttribute("aria-invalid")) { el.setAttribute("aria-invalid", "true"); err.push(t(key)); }
+      return null;
+    };
+    P.gpa = num(inGpa, 0, 4, "cm.err.gpa"); P.sat = num(inSat, 400, 1600, "cm.err.sat"); P.act = num(inAct, 1, 36, "cm.err.act");
+    const box = $("#in-err"); box.hidden = !err.length; box.textContent = err.join(" ");
   }
+
+  function render(keepOpen = false) {
+    if (!keepOpen) (list as any)._open?.clear();
+    const crits = activeCrits(P), hasMe = P.gpa != null || P.sat != null || P.act != null;
+    const answered = crits.length > 0 || hasMe;
+    $("#m-reset").hidden = !answered;
+    $("#cm-chance").hidden = !hasMe;
+    if (!hasMe) chanceF = "all";
+    $$("#cm-chance .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.c === chanceF)));
+    const strict = ($("#cm-strict") as HTMLInputElement).checked;
+    let rows = score(S, P);
+    if (strict && crits.length) rows = rows.filter(r => r.hits.every(h => h.c === "acad" || h.s >= 0.99));
+    if (chanceF !== "all") rows = rows.filter(r => r.chance === chanceF || (chanceF === "safety" && r.chance === "open"));
+    rows = sortRows(rows, ($("#cm-sort") as HTMLSelectElement).value, idx, P, D.lang);
+    const filtered = crits.length > 0 || chanceF !== "all" || (strict && crits.length > 0);
+    $("#m-count").textContent = t(!filtered ? "cm.countAll" : rows.length === 1 ? "cm.count1" : "cm.count", { n: rows.length, total: S.length });
+    // say so when no college in the list fits the budget at all
+    const max = P.budget ? BUDGET[P.budget] : 0;
+    const note = max && !S.some(x => x.cost != null && x.cost <= max) ? '<p class="m-note cm-budget-note">' + esc(t("cm.budgetNone")) + "</p>" : "";
+    if (!rows.length) {
+      list.innerHTML = note + '<p class="m-empty">' + esc(t(strict && crits.length ? "cm.none" : "cm.noneChance")) + "</p>";
+      $("#m-ask").hidden = true; return;
+    }
+    list.innerHTML = note + renderTable(rows.slice(0, shown), P, t, D.lang, crits.length > 0) +
+      (rows.length > shown ? '<button class="btn btn-ghost btn-sm m-more" type="button" id="m-more">' + esc(t("cm.more", { n: Math.min(12, rows.length - shown) })) + "</button>" : "");
+    $("#m-ask").hidden = !answered;
+  }
+
+  function setChip(q: string, v: string | null) {
+    (P as any)[q] = v;
+    $$(`.m-q[data-q="${q}"] .chip`).forEach(c => c.setAttribute("aria-pressed", String(c.dataset.v === v)));
+  }
+
   $("#m-form").addEventListener("click", e => {
     const el = e.target as HTMLElement;
-    const chip = el.closest(".m-q .chip") as HTMLElement | null;
-    if (chip) {
-      const fs = chip.closest(".m-q")!, k = fs.getAttribute("data-q")!, v = chip.getAttribute("data-v");
-      M[k] = M[k] === v ? null : v;
-      $$(".chip", fs).forEach(c => c.setAttribute("aria-pressed", String(c.getAttribute("data-v") === M[k])));
-      shown = 6; render(); return;
+    const c = el.closest(".m-q[data-q] .chip") as HTMLElement | null;
+    if (c) {
+      const q = c.closest(".m-q")!.getAttribute("data-q")!, v = c.dataset.v!;
+      setChip(q, (P as any)[q] === v ? null : v);
+      shown = 12; render(); return;
     }
     if (el.closest("#m-reset")) {
-      KEYS.forEach(k => { M[k] = null; });
-      $$(".m-q .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
-      shown = 6; render(); ($(".m-q .chip") as HTMLButtonElement)?.focus();
+      for (const q of $$(".m-q[data-q]").map(f => f.dataset.q!)) setChip(q, null);
+      inGpa.value = inSat.value = inAct.value = ""; readInputs();
+      ($("#cm-strict") as HTMLInputElement).checked = false; chanceF = "all";
+      ($("#cm-sort") as HTMLSelectElement).value = "match"; delete P.w;
+      if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+      shown = 12; render(); ($(".m-q[data-q] .chip") as HTMLButtonElement)?.focus();
     }
   });
-  $("#m-list").addEventListener("click", e => {
-    if (!(e.target as HTMLElement).closest("#m-more")) return;
-    const before = $$(".m-card").length; shown += 6; render();
-    const card = $$(".m-card")[before]; (card?.querySelector(".m-link") as HTMLElement | null)?.focus({ preventScroll: true });
+  [inGpa, inSat, inAct].forEach(el => {
+    el.addEventListener("input", () => { readInputs(false); shown = 12; render(); });
+    el.addEventListener("change", () => { readInputs(true); });
   });
+  $("#cm-sort").addEventListener("change", () => { shown = 12; render(); });
+  $("#cm-strict").addEventListener("change", () => { shown = 12; render(); });
+  $("#cm-chance").addEventListener("click", e => {
+    const c = (e.target as HTMLElement).closest(".chip") as HTMLElement | null; if (!c) return;
+    chanceF = c.dataset.c!; shown = 12; render();
+  });
+  wireTable(list);
+  list.addEventListener("click", e => {
+    if (!(e.target as HTMLElement).closest("#m-more")) return;
+    const before = $$(".cm-row", list).length; shown += 12; render(true);
+    ($$(".cm-row .cm-open", list)[before] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  });
+
+  // answers passed in the address (from the quiz, or a link such as ?aid=need)
+  const pre = fromQuery(location.search);
+  if (pre.gpa != null) inGpa.value = String(pre.gpa);
+  if (pre.sat != null) inSat.value = String(pre.sat);
+  if (pre.act != null) inAct.value = String(pre.act);
+  readInputs();
+  let openMore = false;
+  for (const q of $$(".m-q[data-q]").map(f => f.dataset.q!)) {
+    const v = (pre as any)[q];
+    if (v && $$(`.m-q[data-q="${q}"] .chip`).some(c => c.dataset.v === v)) { setChip(q, v); if ($(`#cm-mf .m-q[data-q="${q}"]`)) openMore = true; }
+  }
+  if (openMore) ($("#cm-mf") as HTMLDetailsElement).open = true;
+  if (pre.w) P.w = pre.w; // the quiz's "what matters most" weights
   render();
 </script>
+
+<style>
+  .cm-quiz { margin: 12px 0 0; font-size: .95rem; }
+  .cm-quiz a { font-weight: 650; color: var(--fg); }
+  .cm-hint { margin: -4px 0 10px; font-size: .84rem; color: var(--muted); }
+  .cm-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cm-inputs label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; min-width: 0; }
+  .cm-inputs input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font: inherit; font-size: 1rem; color: var(--fg); }
+  .cm-inputs input[aria-invalid="true"] { border-color: #B4232A; }
+  .cm-err { margin: 8px 0 0; font-size: .84rem; color: #9B1C22; }
+  .cm-morefilters { border-top: 1px solid var(--line); padding-top: 14px; }
+  .cm-morefilters > summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+  .cm-morefilters[open] > summary { margin-bottom: 18px; }
+  .cm-morefilters :global(.m-q + .m-q) { margin-top: 20px; }
+  /* the form is taller than the screen, so it scrolls with the page instead of sticking */
+  :global(.pf) .m-qs { position: static; }
+  :global(.cm-budget-note) { margin: 0 0 12px; }
+  .cm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; }
+  .cm-sort { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; white-space: nowrap; }
+  .cm-sort select { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font: inherit; color: var(--fg); }
+  .cm-strict { font-size: .88rem; }
+  .cm-chance { width: 100%; }
+  .cm-chance .chip { min-height: 36px; padding: 0 14px; font-size: .85rem; box-shadow: inset 0 0 0 1px var(--line); }
+  .cm-notes { margin-top: 18px; }
+  .cm-notes .m-note { margin-top: 10px; }
+  .cm-notes a { color: var(--fg); font-weight: 600; }
+  .cm-src { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+  .cm-src a { color: inherit; }
+
+</style>

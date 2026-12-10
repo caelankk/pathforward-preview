@@ -26,8 +26,8 @@ sources:
 | --- | --- | --- | --- |
 | 평가 영역 | 듣기, 읽기, 쓰기, 말하기 | 읽기, 듣기, 쓰기, 말하기 | 읽기, 쓰기, 듣기, 말하기 |
 | 시험 시간 | 약 2시간 45분 | 약 2시간 | 약 1시간 |
-| 점수 범위 | 0–9 밴드 | 1–6 | 10–160 |
-| 응시 장소 | 공인 시험장 | 공인 시험장 또는 온라인 | 집에서 온라인으로 |
+| 점수 범위 | 0–9 밴드 | 1–6 (성적표에는 0–120 점수도 표시) | 10–160 |
+| 응시 장소 | 공인 시험장, 일부 국가에서는 집에서 IELTS Online 응시 가능 | 공인 시험장 또는 온라인 | 집에서 온라인으로 |
 | 대학 인정 | 널리 인정됨 | 널리 인정됨 | 많은 대학이 인정, 정책은 대학마다 다름 |
 | 일반적인 점수 유효 기간 | 2년 | 2년 | 2년 |
 
@@ -42,12 +42,13 @@ sources:
 - 듣기(Listening): 약 30분. 대화와 녹음을 듣고 문제 풀기.
 - 읽기(Reading): 60분. 학술 지문과 독해 문제.
 - 쓰기(Writing): 60분. Task 1은 시각 자료 설명, Task 2는 에세이.
-- 말하기(Speaking): 약 15분. 시험관과의 인터뷰와 토론.
+- 말하기(Speaking): 11–14분. 시험관과의 인터뷰와 토론.
 
 **응시 장소**
 
 - **베트남**: [British Council](https://www.britishcouncil.vn/) · [IDP Education](https://ielts.idp.com/)
 - **중국**: [IELTS China](https://www.chinaielts.org/) · [NEEA (IELTS)](https://ielts.neea.edu.cn/)
+- **다른 나라**: [IELTS 시험장 찾기](https://ielts.org/test-centres) · [IELTS Online](https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts) (집에서 응시, 일부 국가만 가능)
 
 **무료 준비 자료**
 
@@ -67,6 +68,7 @@ sources:
 
 - **베트남**: [ETS: TOEFL 등록](https://www.ets.org/toefl.html) · [IIG Vietnam](https://iigvietnam.com/), 공인 시험 기관
 - **중국**: [ETS: TOEFL](https://www.ets.org/toefl.html) · [NEEA (TOEFL)](https://toefl.neea.cn/)
+- **다른 나라**: [TOEFL 시험장 찾기와 등록](https://www.ets.org/toefl/test-takers/ibt/register.html)
 - **온라인**: TOEFL iBT Home Edition, [ETS](https://www.ets.org/toefl.html)에서 신청
 
 **무료 준비 자료**

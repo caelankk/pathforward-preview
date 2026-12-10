@@ -26,13 +26,30 @@ Live at https://caelankk.github.io/pathforward-preview/ (GitHub Pages serves the
 | Roadmap stages | `src/data/stages.ts` (en/zh/vi); Korean and Japanese in the locale files below |
 | Roadmap illustrations and journey map | `src/data/stage-art.ts`, `src/components/RoadmapMap.astro` |
 | Guide categories, tools | `src/data/catalog.ts` |
-| Colleges in the college match | `src/data/schools.json` |
+| Colleges in College match and the college type quiz | `src/data/school-list.json` (which colleges, Chinese name, need-based aid flag), built into `src/data/schools.json` (see below) |
+| College match, college type quiz, English compare, timeline | `src/components/CollegeMatch.astro`, `FindCollege.astro`, `EnglishCompare.astro`, `Timeline.astro`; scoring and the results table in `src/scripts/match-core.ts` |
+| Resource library cards | `src/data/resources.json` (en/zh/vi; ko/ja as `rs.<art>.t/d` in the locale files) |
+| Founder photos (About page) | `public/team/cici-liu.jpg`, `lam-do.jpg`, `nicki-gong.jpg` (see below) |
 | Site text, en/zh/vi | `src/data/strings.json` (from the old single-page site) and `src/i18n/extra.ts` (new) |
 | Site text, ko/ja | `src/i18n/locales/ko.json`, `src/i18n/locales/ja.json` (flat keys, same as `i18n-src/en.json`) |
+| Text for the newer tools, all five languages in one file | `src/i18n/more/*.ts` (`match`, `fit`, `english-compare`, `timeline`, `resources`, `ask`) |
 | Header (nav, language menu, search tips, page fades), footer, guide heading | `src/components/overrides/` |
 | Home, roadmap, tools, about, ask pages | `src/components/` |
 | Home 3D island and the language-tile road | `src/scripts/island.js`, `src/data/lang-path.ts` |
 | Colours, fonts, guide typography, page fades | `src/styles/pf.css` (from the old site), `src/styles/theme.css` |
+
+## Founder photos
+
+Put each photo in `public/team/` with these names: `cici-liu`, `lam-do`, `nicki-gong`, as `.jpg`, `.png` or `.webp`. Use a portrait crop (4:5, at least 600 × 750 pixels). The About page picks a photo up on the next build; until then it shows the initials and "Photo coming soon".
+
+## College data
+
+`src/data/schools.json` is generated; do not edit it by hand. Edit `src/data/school-list.json` (one college per line: name, Chinese name, College Scorecard id, `aid` 1 if it gives need-based aid to international students), then run:
+
+- `node tools/update-schools.mjs`: rebuild from the saved data in `tools/scorecard-snapshot.json`
+- `SCORECARD_KEY=<your api.data.gov key> node tools/update-schools.mjs --fetch`: download fresh numbers from the U.S. Department of Education first (do this about once a year; a free key comes from https://api.data.gov/signup/)
+
+Optional fields in a `school-list.json` line correct the official data: `set` (city / suburb / town), `kind` (uni / lac / art / cc), `city`, `url`, `hbcu: 1`, `free: 1` (charges no tuition). `aid: 1` means the college says it meets the full demonstrated need of admitted international students; check each college's financial aid page before changing it.
 
 ## Translations
 

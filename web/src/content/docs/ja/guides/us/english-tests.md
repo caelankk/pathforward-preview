@@ -26,8 +26,8 @@ sources:
 | --- | --- | --- | --- |
 | 測る技能 | リスニング、リーディング、ライティング、スピーキング | リーディング、リスニング、ライティング、スピーキング | リーディング、ライティング、リスニング、スピーキング |
 | 試験時間 | 約2時間45分 | 約2時間 | 約1時間 |
-| スコアの範囲 | 0〜9（バンド） | 1〜6 | 10〜160 |
-| 受験場所 | 公認テストセンター | 公認テストセンターまたはオンライン | 自宅からオンライン |
+| スコアの範囲 | 0〜9（バンド） | 1〜6（スコアレポートには0〜120も表示） | 10〜160 |
+| 受験場所 | 公認テストセンター（一部の国では自宅でIELTS Online） | 公認テストセンターまたはオンライン | 自宅からオンライン |
 | 大学での受け入れ | 広く認められている | 広く認められている | 多くの大学が認めている（方針はさまざま） |
 | 一般的なスコアの有効期間 | 2年 | 2年 | 2年 |
 
@@ -42,12 +42,13 @@ sources:
 - リスニング：約30分。会話や音声を聞いて、問題に答えます。
 - リーディング：60分。アカデミックな文章を読み、読解問題に答えます。
 - ライティング：60分。タスク1では図表などの視覚情報を説明し、タスク2ではエッセイを書きます。
-- スピーキング：約15分。試験官との面接とディスカッションです。
+- スピーキング：11〜14分。試験官との面接とディスカッションです。
 
 **受験できる場所**
 
 - **ベトナム**：[British Council](https://www.britishcouncil.vn/) · [IDP Education](https://ielts.idp.com/)
 - **中国**：[IELTS China](https://www.chinaielts.org/) · [NEEA（IELTS）](https://ielts.neea.edu.cn/)
+- **そのほかの国**：[IELTSのテストセンターを探す](https://ielts.org/test-centres) · [IELTS Online](https://ielts.org/take-a-test/why-choose-ielts/ways-to-take-ielts)（自宅受験、一部の国のみ）
 
 **無料の対策教材**
 
@@ -67,6 +68,7 @@ sources:
 
 - **ベトナム**：[ETS：TOEFLの申し込み](https://www.ets.org/toefl.html) · [IIG Vietnam](https://iigvietnam.com/)（公認の試験実施機関）
 - **中国**：[ETS：TOEFL](https://www.ets.org/toefl.html) · [NEEA（TOEFL）](https://toefl.neea.cn/)
+- **そのほかの国**：[TOEFLのテストセンター検索と申し込み](https://www.ets.org/toefl/test-takers/ibt/register.html)
 - **オンライン**：TOEFL iBT Home Edition（[ETS](https://www.ets.org/toefl.html)から申し込み）
 
 **無料の対策教材**

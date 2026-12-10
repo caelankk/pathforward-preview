@@ -41,11 +41,11 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
   function renderForm() {
     const g = $("#f-grade") as HTMLSelectElement, c = $("#f-country") as HTMLSelectElement, r = $("#f-reply") as HTMLSelectElement;
     fillSelect(g, [["", t("f.choose")], ["9", t("f.g9")], ["10", t("f.g10")], ["11", t("f.g11")], ["12", t("f.g12")], ["other", t("f.gOther")]], "");
-    fillSelect(c, [["", t("f.choose")], ["cn", t("f.cCN")], ["vn", t("f.cVN")], ["other", t("f.cOther")]], "");
+    fillSelect(c, [["", t("f.choose")], ["cn", t("f.cCN")], ["vn", t("f.cVN")], ["kr", t("f.cKR")], ["jp", t("f.cJP")], ["us", t("f.cUS")], ["other", t("f.cOther")]], "");
     // the team replies in English, Chinese or Vietnamese; Korean and Japanese visitors get English by default
     const replyDefault = ["en", "zh", "vi"].includes(LANG) ? LANG : "en";
     fillSelect(r, [["en", "English", "en"], ["zh", "中文", "zh-Hans"], ["vi", "Tiếng Việt", "vi"]], replyDefault);
-    if (!touched.country) c.value = LANG === "zh" ? "cn" : LANG === "vi" ? "vn" : "";
+    if (!touched.country) c.value = ({ zh: "cn", vi: "vn", ko: "kr", ja: "jp" } as Record<string, string>)[LANG] || "";
     if (!touched.reply) r.value = replyDefault;
     try { const st = localStorage.getItem("pf-stage"); if (!g.value && st) g.value = st === "2" ? "11" : st === "3" ? "12" : ""; } catch {}
     const q = mode === "question";

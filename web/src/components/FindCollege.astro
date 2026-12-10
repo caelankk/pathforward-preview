@@ -1,0 +1,265 @@
+---
+// Find your college type: the team's 21-question quiz (seven sections). Answers become a college-type profile
+// and the same preferences College match uses, so the result is a table of colleges ranked by fit.
+import SCHOOLS from "../data/schools.json";
+import { t, href, langOf, pick } from "../i18n";
+
+const lang = langOf(Astro.locals);
+const data = { lang, schools: SCHOOLS, t: pick(lang, ["cm.", "fc.", "sep"]), match: href(lang, "tools/college-match/") };
+// questions per section and how many answers each has
+const SECTIONS: number[][] = [[], [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19], [20, 21]];
+const N: Record<number, number> = { 20: 8, 21: 3 };
+const L = "abcdefgh";
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+---
+
+<div class="pf not-content">
+  <section class="band band-mint fc" aria-labelledby="_top">
+    <div class="wrap">
+      <div class="m-head">
+        <h1 id="_top">{t(lang, "fc.title")}</h1>
+        <p class="lead">{t(lang, "fc.lead")}</p>
+      </div>
+
+      <div class="fc-card" id="fc-quiz">
+        <div class="fc-prog">
+          <p class="fc-step" id="fc-step" aria-live="polite"></p>
+          <div class="fc-bar" aria-hidden="true"><i id="fc-barfill"></i></div>
+        </div>
+        {SECTIONS.map((qs, si) => (
+          <fieldset class="fc-sec" data-sec={si} hidden={si !== 0}>
+            <legend class="fc-sec-t" tabindex="-1">{t(lang, `fc.s${si + 1}`)}</legend>
+            {si === 0 ? (
+              <>
+                <p class="fc-intro">{t(lang, "fc.intro")}</p>
+                <div class="fc-inputs">
+                  <label><span>{t(lang, "fc.b1")}</span><input id="fc-gpa" type="number" inputmode="decimal" min="0" max="4" step="0.01" /></label>
+                  <label><span>{t(lang, "fc.b2")}</span><input id="fc-sat" type="number" inputmode="numeric" min="400" max="1600" step="10" /></label>
+                  <label><span>{t(lang, "fc.b3")}</span><input id="fc-act" type="number" inputmode="numeric" min="1" max="36" step="1" /></label>
+                </div>
+                <p class="cm-err fc-err" id="fc-err" role="alert" hidden></p>
+              </>
+            ) : qs.map(q => (
+              <div class="fc-q" role="group" aria-labelledby={`fc-q${q}`} data-q={q}>
+                <p class="fc-qt" id={`fc-q${q}`}><span class="fc-num">{q}</span>{t(lang, `fc.q${q}`)}</p>
+                <div class="fc-opts">
+                  {Array.from({ length: N[q] || 4 }, (_, i) => (
+                    <button class="fc-opt" type="button" data-v={L[i]} aria-pressed="false"><span class="fc-letter" aria-hidden="true">{L[i].toUpperCase()}</span><span>{t(lang, `fc.q${q}.${L[i]}`)}</span></button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        ))}
+        <div class="fc-nav">
+          <button class="btn btn-ghost btn-sm" type="button" id="fc-back" hidden>{t(lang, "fc.back")}</button>
+          <button class="btn btn-primary btn-sm" type="button" id="fc-next"><span id="fc-next-t">{t(lang, "fc.next")}</span><Fragment set:html={arrow} /></button>
+        </div>
+        <p class="cm-err fc-err" id="fc-need" role="alert" hidden>{t(lang, "fc.needOne")}</p>
+      </div>
+
+      <div class="fc-results" id="fc-results" hidden>
+        <h2 id="fc-res-t" tabindex="-1">{t(lang, "fc.resT")}</h2>
+        <div class="fc-types" id="fc-types"></div>
+        <p class="fc-more-links"><a href={href(lang, "guides/us/college-types/")}>{t(lang, "fc.typesGuide")}</a></p>
+        <div class="m-res-head fc-list-head">
+          <h2>{t(lang, "fc.listT")}</h2>
+          <p class="m-count" id="fc-count"></p>
+        </div>
+        <div id="fc-list"></div>
+        <div class="fc-actions">
+          <a class="btn btn-primary btn-sm" id="fc-tomatch" href={href(lang, "tools/college-match/")}><span>{t(lang, "fc.toMatch")}</span><Fragment set:html={arrow} /></a>
+          <button class="btn btn-ghost btn-sm" type="button" id="fc-redo">{t(lang, "fc.redo")}</button>
+        </div>
+        <p class="m-note"><span>{t(lang, "fc.note")}</span></p>
+        <p class="m-note"><span>{t(lang, "cm.noteChance")}</span></p>
+        <p class="cm-src">{t(lang, "cm.source")} <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener noreferrer">College Scorecard</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="fc-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { score, sortRows, renderTable, wireTable, toQuery, esc, type School, type Prefs, type Crit } from "../scripts/match-core";
+  const D = JSON.parse(document.getElementById("fc-data")!.textContent || "{}");
+  const T: Record<string, string> = D.t;
+  const t = (k: string, v?: Record<string, string | number>) => { let s = T[k] ?? k; if (v) for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
+  const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as HTMLElement[];
+  const S: School[] = D.schools;
+  const idx = new Map(S.map((s, i) => [s, i]));
+  const secs = $$(".fc-sec");
+  const A: Record<number, string> = {};
+  let cur = 0, shown = 15, rowsAll: ReturnType<typeof score> = [], P: Prefs = {};
+
+  function show(i: number) {
+    cur = i;
+    secs.forEach((s, k) => (s.hidden = k !== i));
+    $("#fc-back").hidden = i === 0;
+    $("#fc-next-t").textContent = t(i === secs.length - 1 ? "fc.see" : "fc.next");
+    $("#fc-step").textContent = t("fc.step", { n: i + 1, total: secs.length, x: t("fc.s" + (i + 1)) });
+    ($("#fc-barfill") as HTMLElement).style.width = ((i + 1) / secs.length) * 100 + "%";
+  }
+
+  function num(id: string, lo: number, hi: number, key: string, err: string[]) {
+    const el = $(id) as HTMLInputElement, raw = el.value.trim(); el.removeAttribute("aria-invalid");
+    if (!raw) return null;
+    const v = Number(raw);
+    if (!isFinite(v) || v < lo || v > hi) { el.setAttribute("aria-invalid", "true"); err.push(t(key)); return null; }
+    return v;
+  }
+
+  // answers → preferences + college-type profile
+  function build() {
+    const p: Prefs = { w: {} }, ty: Record<string, number> = { lac: 0, mid: 0, large: 0, cc: 0, art: 0 };
+    const w = p.w as Partial<Record<Crit, number>>;
+    const add = (o: Record<string, number>) => { for (const k in o) ty[k] += o[k]; };
+    const a = (q: number) => A[q];
+    const err: string[] = [];
+    p.gpa = num("#fc-gpa", 0, 4, "cm.err.gpa", err); p.sat = num("#fc-sat", 400, 1600, "cm.err.sat", err); p.act = num("#fc-act", 1, 36, "cm.err.act", err);
+    ({ a: () => { add({ lac: 2, mid: 1 }); p.ratio = "small"; }, b: () => add({ large: 2 }), c: () => add({ mid: 2, large: 1 }) } as any)[a(1)]?.();
+    ({ a: () => add({ lac: 2 }), b: () => add({ mid: 1, large: 1 }), c: () => add({ large: 1, cc: 1, art: 1 }), d: () => add({ mid: 1 }) } as any)[a(2)]?.();
+    ({ a: () => { add({ lac: 2, mid: 1 }); p.ratio = "small"; w.ratio = 2; }, b: () => add({ mid: 1 }), c: () => add({ large: 1 }) } as any)[a(3)]?.();
+    ({ a: () => add({ lac: 1, cc: 1 }), b: () => add({ mid: 1 }), c: () => add({ large: 1 }), d: () => add({ large: 1 }) } as any)[a(4)]?.();
+    ({ a: () => { p.sz = "small"; add({ lac: 2 }); }, b: () => { p.sz = "mid"; add({ mid: 2 }); }, c: () => { p.sz = "large"; add({ large: 2 }); } } as any)[a(5)]?.();
+    ({ a: () => add({ lac: 1 }), b: () => add({ large: 1 }), c: () => add({ mid: 1 }) } as any)[a(6)]?.();
+    ({ a: () => add({ large: 1, mid: 1 }) } as any)[a(7)]?.();
+    ({ a: () => add({ lac: 1 }), b: () => { add({ large: 1 }); p.intl = "many"; }, c: () => add({ mid: 1 }) } as any)[a(8)]?.();
+    ({ a: () => (p.set = "city"), b: () => (p.set = "suburb"), c: () => (p.set = "town") } as any)[a(9)]?.();
+    ({ a: () => (p.clim = "warm"), b: () => (p.clim = "mild"), c: () => (p.clim = "seasons") } as any)[a(10)]?.();
+    ({ a: () => { if (!p.set) p.set = "city"; else if (p.set === "city") w.set = 1.5; }, b: () => { if (!p.set) p.set = "suburb"; } } as any)[a(11)]?.();
+    ({ a: () => add({ lac: 1 }), c: () => add({ large: 1, cc: 1 }) } as any)[a(12)]?.();
+    ({ a: () => { p.budget = "b20"; add({ cc: 3 }); }, b: () => { p.budget = "b35"; add({ cc: 1, large: 1 }); }, c: () => (p.budget = "b50") } as any)[a(13)]?.();
+    ({ a: () => { p.aid = "need"; w.aid = 2; }, b: () => (p.aid = "need"), d: () => (p.aid = "none") } as any)[a(14)]?.();
+    ({ a: () => { p.live = "low"; w.live = 1.5; }, b: () => { p.live = "low"; w.live = 0.5; } } as any)[a(15)]?.();
+    ({ a: () => { if (p.aid !== "none") p.aid = "need"; }, b: () => { if (p.aid !== "need") p.aid = "merit"; }, c: () => { w.budget = 1.5; add({ large: 1, cc: 1 }); } } as any)[a(16)]?.();
+    ({ a: () => add({ large: 1 }), b: () => add({ lac: 2 }), c: () => add({ mid: 1, lac: 1 }), d: () => add({ mid: 1 }) } as any)[a(17)]?.();
+    ({ a: () => { add({ large: 1 }); if (p.set === "city") w.set = (w.set || 1) * 1.3; }, b: () => add({ mid: 1 }), c: () => add({ lac: 1 }) } as any)[a(18)]?.();
+    ({ a: () => (w.field = 1.5), b: () => { w.set = (w.set || 1) * 1.5; w.sz = 1.5; w.kind = 1.5; w.clim = 1.5; }, c: () => { w.budget = (w.budget || 1) * 1.5; w.aid = (w.aid || 1) * 1.5; }, d: () => add({ large: 1 }) } as any)[a(19)]?.();
+    const F: Record<string, string> = { a: "stem", b: "bus", c: "soc", d: "hum", e: "art", f: "health", g: "edu" };
+    if (a(20) && F[a(20)]) p.field = F[a(20)];
+    if (a(20) === "e") add({ art: 3 });
+    if (a(20) === "h") add({ lac: 1 });
+    ({ a: () => (w.field = (w.field || 1) * 1.5), c: () => { w.field = (w.field || 1) * 0.5; add({ lac: 1 }); } } as any)[a(21)]?.();
+    if (p.field === "soc") w.field = (w.field || 1) * 0.8; // economics sits inside social sciences in the official data
+    // the strongest type becomes a soft preference
+    const order = Object.entries(ty).filter(([k]) => k !== "art" || ty.art >= 3).sort((x, y) => y[1] - x[1]);
+    const top = order[0] && order[0][1] > 0 ? order[0][0] : null;
+    if (top && !p.kind) {
+      if (top === "lac" || top === "cc" || top === "art") p.kind = top;
+      else { p.kind = "uni"; if (!p.sz) p.sz = top === "large" ? "large" : "mid"; }
+    }
+    return { p, ty, order, err };
+  }
+
+  function results() {
+    const { p, ty, order, err } = build();
+    P = p;
+    if (err.length) { show(0); const box = $("#fc-err"); box.hidden = false; box.textContent = err.join(" "); return; }
+    const total = Object.values(ty).reduce((x, y) => x + y, 0) || 1;
+    const top = order.filter(([, v]) => v > 0).slice(0, 3);
+    $("#fc-types").innerHTML = top.length ? top.map(([k, v], i) =>
+      `<article class="fc-type${i === 0 ? " first" : ""}"><p class="fc-type-k">${esc(t(i === 0 ? "fc.best" : "fc.also"))}</p><h3>${esc(t("fc.type." + k))}</h3><p>${esc(t("fc.type." + k + ".d"))}</p><div class="fc-tbar" aria-hidden="true"><i style="width:${Math.round((v / total) * 100)}%"></i></div></article>`).join("")
+      : `<p class="m-empty">${esc(t("fc.noType"))}</p>`;
+    rowsAll = sortRows(score(S, p), "match", idx, p, D.lang);
+    shown = 15; drawList();
+    ($("#fc-tomatch") as HTMLAnchorElement).href = D.match + "?" + toQuery(p);
+    $("#fc-quiz").hidden = true; $("#fc-results").hidden = false;
+    $("#fc-res-t").focus({ preventScroll: true });
+    $("#fc-results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function drawList() {
+    $("#fc-count").textContent = t("fc.count", { n: Math.min(shown, rowsAll.length), total: S.length });
+    $("#fc-list").innerHTML = renderTable(rowsAll.slice(0, shown), P, t, D.lang, true) +
+      (rowsAll.length > shown ? '<button class="btn btn-ghost btn-sm m-more" type="button" id="fc-more">' + esc(t("cm.more", { n: Math.min(15, rowsAll.length - shown) })) + "</button>" : "");
+  }
+
+  $("#fc-quiz").addEventListener("click", e => {
+    const o = (e.target as HTMLElement).closest(".fc-opt") as HTMLElement | null;
+    if (!o) return;
+    const g = o.closest(".fc-q") as HTMLElement, q = Number(g.dataset.q), v = o.dataset.v!;
+    A[q] = A[q] === v ? "" : v;
+    $$(".fc-opt", g).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === A[q])));
+  });
+  $("#fc-next").addEventListener("click", () => {
+    if (cur === 0) {
+      const err: string[] = [];
+      num("#fc-gpa", 0, 4, "cm.err.gpa", err); num("#fc-sat", 400, 1600, "cm.err.sat", err); num("#fc-act", 1, 36, "cm.err.act", err);
+      const box = $("#fc-err"); box.hidden = !err.length; box.textContent = err.join(" ");
+      if (err.length) return;
+    }
+    if (cur === secs.length - 1 && !Object.values(A).some(Boolean)) { $("#fc-need").hidden = false; return; } // nothing answered yet
+    $("#fc-need").hidden = true;
+    if (cur < secs.length - 1) { show(cur + 1); $("#fc-quiz").scrollIntoView({ block: "start" }); (secs[cur].querySelector(".fc-opt, input") as HTMLElement | null)?.focus({ preventScroll: true }); }
+    else results();
+  });
+  $("#fc-back").addEventListener("click", () => {
+    if (cur > 0) { show(cur - 1); $("#fc-quiz").scrollIntoView({ block: "start" }); (secs[cur].querySelector(".fc-sec-t") as HTMLElement | null)?.focus({ preventScroll: true }); }
+  });
+  $("#fc-redo").addEventListener("click", () => {
+    for (const k in A) delete A[k];
+    $$(".fc-opt").forEach(b => b.setAttribute("aria-pressed", "false"));
+    ["#fc-gpa", "#fc-sat", "#fc-act"].forEach(id => (($(id) as HTMLInputElement).value = ""));
+    $("#fc-results").hidden = true; $("#fc-quiz").hidden = false; $("#fc-need").hidden = true; show(0);
+    $("#fc-quiz").scrollIntoView({ block: "start" }); ($("#fc-gpa") as HTMLElement).focus({ preventScroll: true });
+  });
+  const list = $("#fc-list");
+  wireTable(list);
+  list.addEventListener("click", e => {
+    if (!(e.target as HTMLElement).closest("#fc-more")) return;
+    const before = $$(".cm-row", list).length; shown += 15; drawList();
+    ($$(".cm-row .cm-open", list)[before] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  });
+  show(0);
+</script>
+
+<style>
+  .fc-card { max-width: 860px; padding: clamp(20px, 3vw, 34px); border-radius: 28px; background: var(--surface); box-shadow: var(--clay); scroll-margin-top: 96px; }
+  .fc-prog { margin-bottom: 22px; }
+  .fc-step { margin: 0 0 8px; font-size: .86rem; font-weight: 650; color: var(--muted); }
+  .fc-bar { height: 8px; border-radius: 99px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .fc-bar i { display: block; height: 100%; width: 0; background: var(--fg); border-radius: 99px; transition: width .35s var(--ease, ease); }
+  .fc-sec { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .fc-sec-t:focus { outline: none; }
+  .fc-sec-t { padding: 0; margin-bottom: 14px; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+  .fc-intro { margin: 0 0 16px; color: var(--muted); }
+  .fc-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .fc-inputs label { display: grid; gap: 4px; font-size: .86rem; font-weight: 600; min-width: 0; }
+  .fc-inputs input { width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font: inherit; font-size: 1rem; color: var(--fg); }
+  .fc-inputs input[aria-invalid="true"] { border-color: #B4232A; }
+  .fc-q + .fc-q { margin-top: 26px; }
+  .fc-qt { display: flex; gap: 10px; align-items: baseline; margin: 0 0 10px; font-weight: 700; }
+  .fc-num { flex-shrink: 0; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-soft); font-size: .78rem; }
+  .fc-opts { display: grid; gap: 8px; }
+  .fc-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 46px; padding: 11px 14px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); font: inherit; font-size: .94rem; text-align: left; color: var(--fg); cursor: pointer; }
+  .fc-opt:hover { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .fc-opt[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); box-shadow: inset 0 -3px 0 var(--primary-press); }
+  .fc-letter { flex-shrink: 0; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-size: .74rem; font-weight: 800; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .fc-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+  .fc-nav #fc-next { margin-left: auto; }
+  .fc-results { scroll-margin-top: 96px; }
+  .fc-results > h2 { margin: 0 0 16px; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+  .fc-results > h2:focus { outline: none; }
+  .fc-types { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+  .fc-types :global(.fc-type) { padding: 20px 22px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--clay); }
+  .fc-types :global(.fc-type.first) { background: color-mix(in srgb, var(--mint) 55%, white); }
+  .fc-types :global(.fc-type-k) { margin: 0 0 4px; font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .fc-types :global(.fc-type h3) { margin: 0 0 6px; font-size: 1.15rem; }
+  .fc-types :global(.fc-type p:not(.fc-type-k)) { margin: 0; font-size: .9rem; color: var(--muted); }
+  .fc-types :global(.fc-type.first p:not(.fc-type-k)) { color: var(--fg); }
+  .fc-types :global(.fc-tbar) { height: 6px; margin-top: 12px; border-radius: 99px; background: rgba(0,0,0,.06); overflow: hidden; }
+  .fc-types :global(.fc-tbar i) { display: block; height: 100%; background: var(--fg); }
+  .fc-more-links { margin: 12px 0 34px; font-size: .92rem; }
+  .fc-more-links a { color: var(--fg); font-weight: 650; }
+  .fc-list-head h2 { margin: 0; font-size: 1.2rem; }
+  .fc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+  .cm-src { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+  .cm-src a { color: inherit; }
+  .fc-err { margin: 10px 0 0; font-size: .86rem; color: #9B1C22; }
+  @media (max-width: 760px) {
+    .fc-types { grid-template-columns: minmax(0, 1fr); }
+    .fc-inputs { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
