@@ -1,6 +1,7 @@
 ---
 // Check what you know: five questions before reading (round 1) and again after (round 2, with feedback).
-// Moved from the single-page site's starting quiz and final survey. Answers stay in this browser.
+// Moved from the single-page site's starting quiz and final survey. Round 1 answers stay in this browser;
+// sending the survey mails both rounds' scores and the feedback, with no name or contact, to the team.
 import BLOCKS from "../data/blocks.json";
 import { QUIZ } from "../i18n/locales";
 import { t, fill, langOf, pick } from "../i18n";
@@ -39,6 +40,7 @@ const data = { lang, quiz: QUIZ, t: pick(lang, ["quiz.", "sv.", "pre.", "check."
 <script type="application/json" id="ck-data" set:html={JSON.stringify(data)} />
 
 <script>
+  import { sendToTeam } from "../scripts/send";
   const D = JSON.parse(document.getElementById("ck-data")!.textContent || "{}");
   const T: Record<string, string> = D.t, QUIZ: any[] = D.quiz, LANG: string = D.lang;
   const t = (k: string, v?: Record<string, string | number>) => { let s = T[k] ?? k; if (v) for (const x in v) s = s.replace("{" + x + "}", String(v[x])); return s; };
@@ -149,8 +151,30 @@ const data = { lang, quiz: QUIZ, t: pick(lang, ["quiz.", "sv.", "pre.", "check."
     $$("[data-u]").forEach(x => x.setAttribute("aria-pressed", String(Number(x.getAttribute("data-u")) === useful)));
   });
   $("#sv-start").addEventListener("click", () => { show("sv-intro", false); show("sv-quiz", true); svQuiz.start(); });
-  $("#sv-form").addEventListener("submit", e => {
-    e.preventDefault(); show("sv-form", false); show("sv-ok", true);
+  let sending = false;
+  $("#sv-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (sending || !post) return;
+    const err = $("#sv-send-err"); err.hidden = true;
+    const p = loadPre(), has = p && p.s === "done" && p.a, n = QUIZ.length;
+    const val = (id: string) => (($("#" + id) as HTMLTextAreaElement).value || "").trim();
+    const fields: Record<string, string> = {
+      _subject: "PathForward survey (" + LANG + ")",
+      "Score before": has ? score(p.a) + "/" + n + ", understanding " + (p.c || "–") + "/5" : "skipped the first quiz",
+      "Score now": score(post.ans) + "/" + n + ", understanding " + (post.conf || "–") + "/5",
+      "Answers now": post.ans.map((a, i) => "Q" + (i + 1) + (a === QUIZ[i].a ? " right" : " wrong")).join(", "),
+      Useful: useful ? useful + "/5" : "",
+      "What they learned": val("sv-learn"),
+      Suggestions: val("sv-suggest"),
+      "Site language": LANG,
+    };
+    const btn = ($("#sv-form") as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+    const lbl = btn.querySelector("span") as HTMLElement, was = lbl.textContent;
+    sending = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); lbl.textContent = t("sv.sending");
+    const ok = await sendToTeam(fields);
+    sending = false; btn.disabled = false; btn.removeAttribute("aria-busy"); lbl.textContent = was;
+    if (!ok) { err.textContent = t("sv.errSend"); err.hidden = false; return; }
+    show("sv-form", false); show("sv-ok", true);
     ($("#sv-ok-title") as HTMLElement).focus({ preventScroll: true });
   });
   renderUseful(); refreshIntro();
