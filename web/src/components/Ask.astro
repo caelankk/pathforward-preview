@@ -31,6 +31,7 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
   const $ = (s: string) => document.querySelector(s) as HTMLElement;
   const $$ = (s: string) => Array.from(document.querySelectorAll(s)) as HTMLElement[];
   const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let mode = "question";
   const touched: Record<string, boolean> = {};
   function fillSelect(sel: HTMLSelectElement, opts: string[][], fallback: string) {
@@ -61,7 +62,7 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
     const msg = $("#f-msg") as HTMLTextAreaElement, contact = $("#f-contact") as HTMLInputElement, consent = $("#f-consent") as HTMLInputElement;
     let first: HTMLElement | null = null;
     const m = msg.value.trim() ? null : (mode === "question" ? "f.errMsg" : "f.errMsgV"); setErr(msg, $("#f-msg-err"), m); if (m) first = first || msg;
-    const c = contact.value.trim() ? null : "f.errContact"; setErr(contact, $("#f-contact-err"), c); if (c) first = first || contact;
+    const cv = contact.value.trim(), c = !cv ? "f.errContact" : EMAIL.test(cv) ? null : "f.errEmail"; setErr(contact, $("#f-contact-err"), c); if (c) first = first || contact;
     const k = consent.checked ? null : "f.errConsent"; setErr(consent, $("#f-consent-err"), k); if (k) first = first || consent;
     return first;
   }
@@ -99,21 +100,24 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
       "Reply in": label($("#f-reply") as HTMLSelectElement),
       ...(q ? {} : { Roles: roles.join(", ") }),
       Message: val("f-msg"),
-      Contact: contact,
+      Email: contact,
       "Site language": LANG,
       Page: location.href,
     };
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) body._replyto = contact;
+    body._replyto = contact;
     const btn = ($("#ask") as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
     const lbl = $("#f-submit-label"), was = lbl.textContent;
     sending = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); lbl.textContent = t("f.sending");
     let ok = false;
+    // slow networks (mainland China, for one) can leave the request hanging: give up after 35 s and point to email
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000);
     try {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
       const out = await res.json().catch(() => ({}));
       ok = res.ok && String(out.success) === "true";
       if (!ok) console.warn("Form not sent:", out.message || res.status);
     } catch (err) { console.warn("Form not sent:", err); }
+    clearTimeout(timer);
     sending = false; btn.disabled = false; btn.removeAttribute("aria-busy"); lbl.textContent = was;
     if (!ok) { sendErr.textContent = t("f.errSend"); sendErr.hidden = false; sendErr.focus?.(); return; }
     $("#form-body").hidden = true; $("#f-success").hidden = false; $("#f-ok-title").focus();
