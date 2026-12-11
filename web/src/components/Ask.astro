@@ -72,13 +72,54 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
     setErr($("#f-msg"), $("#f-msg-err"), null); renderForm();
   }));
   ["country", "reply"].forEach(k => $("#f-" + k).addEventListener("change", () => { touched[k] = true; }));
-  ($("#ask") as HTMLFormElement).addEventListener("submit", e => {
+  // Messages go to the three founders' inboxes through FormSubmit (formsubmit.co): no server of our own.
+  // The first message ever sent makes FormSubmit email TO an "Activate form" link; nothing arrives until someone clicks it.
+  const TO = "xgongpathforwardchina@gmail.com";
+  const CC = "yliupathforwardchina@gmail.com,ldopathforwardvn@gmail.com";
+  const ENDPOINT = "https://formsubmit.co/ajax/" + TO;
+  // the team reads Chinese, Vietnamese and English, so a Korean or Japanese label also carries its code
+  const label = (sel: HTMLSelectElement) => sel.value ? sel.options[sel.selectedIndex].text + " (" + sel.value + ")" : "";
+  let sending = false;
+  ($("#ask") as HTMLFormElement).addEventListener("submit", async e => {
     e.preventDefault();
+    if (sending) return;
+    const sendErr = $("#f-send-err"); sendErr.hidden = true;
     const bad = validate(); if (bad) { bad.focus(); return; }
+    const val = (id: string) => (($("#" + id) as HTMLInputElement).value || "").trim();
+    const contact = val("f-contact");
+    const roles = $$('input[name="roles"]:checked').map(x => (x.nextElementSibling as HTMLElement)?.textContent || (x as HTMLInputElement).value);
+    const q = mode === "question";
+    const body: Record<string, string> = {
+      _subject: (q ? "PathForward question" : "PathForward volunteer") + (val("f-name") ? " from " + val("f-name") : ""),
+      _cc: CC, _template: "table", _captcha: "false", _honey: val("f-hp"),
+      Type: q ? "Question" : "Volunteer",
+      Name: val("f-name"),
+      Grade: label($("#f-grade") as HTMLSelectElement),
+      Country: label($("#f-country") as HTMLSelectElement),
+      "Reply in": label($("#f-reply") as HTMLSelectElement),
+      ...(q ? {} : { Roles: roles.join(", ") }),
+      Message: val("f-msg"),
+      Contact: contact,
+      "Site language": LANG,
+      Page: location.href,
+    };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) body._replyto = contact;
+    const btn = ($("#ask") as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+    const lbl = $("#f-submit-label"), was = lbl.textContent;
+    sending = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); lbl.textContent = t("f.sending");
+    let ok = false;
+    try {
+      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      const out = await res.json().catch(() => ({}));
+      ok = res.ok && String(out.success) === "true";
+      if (!ok) console.warn("Form not sent:", out.message || res.status);
+    } catch (err) { console.warn("Form not sent:", err); }
+    sending = false; btn.disabled = false; btn.removeAttribute("aria-busy"); lbl.textContent = was;
+    if (!ok) { sendErr.textContent = t("f.errSend"); sendErr.hidden = false; sendErr.focus?.(); return; }
     $("#form-body").hidden = true; $("#f-success").hidden = false; $("#f-ok-title").focus();
   });
   $("#f-again").addEventListener("click", () => {
-    ($("#ask") as HTMLFormElement).reset(); renderForm();
+    ($("#ask") as HTMLFormElement).reset(); renderForm(); $("#f-send-err").hidden = true;
     $("#f-success").hidden = true; $("#form-body").hidden = false; $("#f-msg").focus();
   });
   renderForm();
@@ -93,4 +134,8 @@ const data = { lang, t: pick(lang, ["f.", "inv."]) };
   .ask-soon { display: flex; gap: 14px; align-items: flex-start; margin-top: 28px; padding: 18px 20px; border-radius: 18px; background: var(--cream-soft); box-shadow: inset 0 0 0 1px #E9EFA8; max-width: 760px; }
   .ask-soon svg { width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px; }
   .ask-soon p { margin: 4px 0 0; color: var(--muted); }
+  :global(.pf .hp) { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  :global(.pf .send-err) { margin: 12px 0 0; }
+  :global(.pf .channels .ch-mail) { flex-wrap: wrap; height: auto; padding: 6px 13px; }
+  :global(.pf .channels .ch-mail a) { font-weight: 500; overflow-wrap: anywhere; }
 </style>

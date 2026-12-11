@@ -84,9 +84,8 @@ const team = page === "about" ? fill(BLOCKS.team, lang).replace(/<div class="ava
     <section class="band pg-band">
       <div class="wrap pg-narrow">
         <header class="pg-top single"><h1 id="_top">{t(lang, "pv.title")}</h1></header>
-        <ul class="pv-list">{[1, 2, 3, 4, 5, 6].map(n => <li>{t(lang, `pv.${n}`)}</li>)}</ul>
+        <ul class="pv-list">{[1, 2, 3, 4, 7, 5, 6].map(n => <li>{t(lang, `pv.${n}`)}</li>)}</ul>
         <p><button type="button" class="btn btn-ghost btn-sm" id="pv-clear">{t(lang, "pv.clear")}</button> <span id="pv-cleared" role="status"></span></p>
-        <p class="preview-note">{t(lang, "pv.preview")}</p>
       </div>
     </section>
   )}
